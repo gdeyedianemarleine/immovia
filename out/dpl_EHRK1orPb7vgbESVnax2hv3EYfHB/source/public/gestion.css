@@ -1,0 +1,109 @@
+.g-panel {
+  color:#16293c;
+  background:white;
+  border:1px solid #e4e9ee;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 2px 5px #1e394008;
+}
+.g-tools,.g-actions,.g-tail,.g-head {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.g-tools,.g-tail {padding:18px 22px}
+.g-head,.g-tail {justify-content:space-between}
+.g-tools input,.g-tools select,.g-form input,.g-form select,.g-form textarea {
+  background:#fff;
+  border:1px solid #dbe1e7;
+  border-radius:10px;
+  font:inherit;
+  font-size:14px;
+  color:#16293c;
+  padding:11px 12px;
+  height:auto;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.g-tools input {flex:1;max-width:350px;min-width:min(220px,100%)}
+.g-tools select {width:auto}
+.g-tools input:focus,.g-form :is(input,select,textarea):focus {
+  outline:3px solid #e4f5ee;
+  border-color:#168765;
+}
+.g-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 14px;
+  border:1px solid #dbe1e7;
+  color:#263e51;
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  line-height:20px;
+  background:white;
+  border-radius:10px;
+  cursor:pointer;
+  transition:background .16s;
+}
+.g-btn:hover {background:#f4f7f9}
+.g-btn:disabled {opacity:.45;cursor:default}
+.g-btn.g-primary {background:#077858;color:white;border-color:transparent}
+.g-btn.g-primary:hover {background:#056448}
+.g-btn.g-danger,.g-error {color:#b03636}
+.g-tools .g-primary,.g-actions .g-push {margin-left:auto}
+.g-scroll {overflow:auto}
+.g-grid {width:100%;border-collapse:collapse;text-align:left}
+.g-grid :is(td,th) {padding:16px 22px;border-block:1px solid #ebeff2;white-space:nowrap;font-size:14px}
+.g-grid th {background:#f8fafb;color:#677588;font-size:12px;font-weight:600}
+.g-grid tbody tr {cursor:pointer;transition:background .16s}
+.g-grid tbody tr:hover {background:#f6fbfa}
+.g-grid td:first-child {font-weight:600}
+.g-grid td:last-child {color:#8394a5;font-size:20px;width:20px}
+.g-grid small,.g-tail,.g-hint,.g-list dt,.g-error {color:#68788b;font-size:13px;line-height:1.5}
+.g-grid small {display:block;font-weight:400}
+.g-tail .g-btn {font-size:13px;padding:4px 12px}
+.g-status {display:inline-block;background:#eef3f8;color:#465874;border-radius:20px;font-weight:600;font-size:12px;padding:5px 10px}
+.g-status.good {background:#e2f7ee;color:#087052}
+.g-status.wait {background:#fff2d9;color:#945814}
+.g-empty {padding:55px 18px;text-align:center;color:#62758a;border-block:1px solid #ebeff2}
+.g-form,.g-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
+.g-form label {display:flex;flex-direction:column;gap:7px;color:#314459;font-weight:550;font-size:13px}
+.g-form :is(input,select,textarea) {font-weight:400}
+.g-wide,.g-actions,.g-error,.g-hint {grid-column:1/-1}
+.g-actions {padding-top:18px;border-top:1px solid #e4e9ee;margin-top:20px}
+.g-form .g-actions {margin-top:0}
+.g-hint,.g-error {padding:12px;background:#f5f8fa;border-radius:10px;margin:0}
+.g-error {color:#a22a2a;background:#fff3f0}
+.g-error:empty {display:none}
+.g-list dd {margin:5px 0 0;white-space:pre-line;font-size:15px;overflow-wrap:anywhere;font-weight:550}
+.g-link {padding:0;background:none;border:none;font:inherit;color:#007957;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.g-link:hover {text-decoration:underline}
+.g-related {margin-top:20px;font-size:14px}
+.g-related .g-link {display:block;margin-top:8px}
+@media(max-width:680px) {
+  .g-tools,.g-tail {padding:14px}
+  .g-tools input {flex-basis:100%;max-width:none;font-size:16px}
+  .g-form {grid-template-columns:1fr}
+  .g-grid :is(td,th) {padding:14px}
+  .g-form :is(input,select,textarea) {font-size:16px}
+  .g-actions .g-btn {flex:auto}
+}
+.g-tools .g-push {margin-left:auto}
+.g-grid .g-btn {font-size:12px;padding:5px 9px}
+@media(max-width:800px) {
+  .g-grid,.g-grid tbody,.g-grid tr {display:block}
+  .g-grid thead {display:none}
+  .g-grid tr {border-top:1px solid #e4e9ee;padding:10px 14px}
+  .g-grid td,.g-grid td:last-child {display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;padding:4px 0;width:auto;white-space:normal;overflow-wrap:anywhere;text-align:right}
+  .g-grid td[data-label]::before {content:attr(data-label);color:#68788b;font-size:12px;font-weight:400;white-space:nowrap}
+  .g-grid td:last-child {justify-content:flex-end}
+  .g-grid td:last-child:has(>svg) {display:none}
+  .g-grid td:has(small) {flex-wrap:wrap}
+  .g-grid small {width:100%}
+}

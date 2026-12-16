@@ -1,0 +1,66 @@
+.adm,.adm-form{line-height:1.5;overflow-wrap:anywhere}
+.adm-top,.adm-tabs,.adm-filters,.adm-actions,.adm-person,.adm-search,.adm-page,.adm-tools,.adm-summary,.adm-key{display:flex;align-items:center;gap:10px}
+.adm-top,.adm-filters,.adm-actions,.adm-tools{flex-wrap:wrap}
+.adm-top,.adm-summary{justify-content:space-between}
+.adm-top{margin-bottom:20px;gap:16px}
+.adm-tabs{background:#eaf0f2;padding:4px;border-radius:12px;gap:3px;max-width:100%}
+.adm-tabs button{padding:10px 13px;color:#536277;border-radius:9px;font-size:13px}
+.adm-tabs span{font-size:11px;color:#536277;background:#ffffff87;border-radius:20px;padding:1px 7px}
+.adm-tabs [aria-pressed=true]{background:white;color:#007756;box-shadow:0 1px 5px #13264014}
+.adm-tabs [aria-pressed=true] span{background:#e3f7ed;color:#007957}
+.adm-filters{padding:19px 22px}
+.adm-search{position:relative;flex:1 1 190px}
+.adm-search svg{position:absolute;left:12px;color:var(--muted)}
+.adm-search input{padding-left:37px;width:100%}
+.adm-filters :is(input,select){font-size:13px;height:41px}
+.adm-filters select{max-width:min(230px,100%)}
+.adm-refresh,.adm-link,.adm-tabs button:hover{color:#007956}
+.adm-refresh,.adm-link{font-size:13px}
+.adm-refresh{margin-inline:5px}
+.adm-body table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.adm-body :is(th,td){padding:15px 18px;border-block:1px solid #edf0f3;max-width:340px;overflow-wrap:anywhere}
+.adm-body th{font-size:12px;color:#617186;background:#f8fafb}
+.adm-person .avatar{margin:0;flex-shrink:0}
+.adm-body tr:hover{background:#fafdfe}
+.adm-body .btn,.adm-page .btn{font-size:12px;min-height:34px;padding:6px 11px}
+.adm-body td[data-label=""]{text-align:right}
+.adm-badge{display:inline-flex;align-items:center;gap:6px;border-radius:22px;background:#fff1da;color:#905904;font-weight:600;font-size:12px;padding:5px 10px}
+.adm-badge::before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%;flex-shrink:0}
+.adm-badge.on{background:#e3f8ee;color:#047551}
+.adm-page{padding:14px 20px}
+.adm-page small{margin-right:auto}
+.adm-caption{font-size:12px;color:var(--muted);margin-top:14px}
+.adm-empty{padding:45px 12px;text-align:center;color:var(--muted)}
+.adm-form{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.adm-form label:not(.adm-check){display:grid;gap:6px;grid-template-columns:minmax(0,1fr);font-size:13px;font-weight:600}
+.adm-form :is(input,select){font-size:14px;font-weight:400}
+.adm-form .adm-actions{justify-content:end;border-top:1px solid var(--line);padding-top:16px}
+.adm-help,.adm-summary,.adm-permissions{background:#eff7f5;border-radius:10px;padding:12px;color:#225847;font-size:13px}
+.adm-help svg{margin-right:6px}
+.adm-key input{font-family:monospace;flex:1}
+.adm-check{display:flex;align-items:center;gap:8px;font-size:13px}
+.adm-check input{accent-color:var(--green);width:17px;height:17px}
+.adm-status{color:#007751;font-size:13px}
+.adm-form .adm-red,.adm-error{color:#aa3333}
+.adm-status:empty,.adm-error:empty{display:none}
+@media(max-width:850px){
+ .adm-body table,.adm-body tbody,.adm-body tr{display:block}
+ .adm-body thead{display:none}
+ .adm-body tr{padding:14px 16px;border-top:1px solid var(--line)}
+ .adm-body td{max-width:none;display:flex;gap:15px;align-items:center;justify-content:space-between;padding:6px 0;border:0;text-align:right}
+ .adm-body td:not(:first-child):not([data-label=""])::before{content:attr(data-label);color:var(--muted);font-size:12px;flex-shrink:0}
+ .adm-body td:first-child{text-align:left;display:block}
+ .adm-body td:last-child:has(.btn){justify-content:end}
+ .adm-filters{padding:14px}
+}
+@media(max-width:650px){
+ .adm-tabs,.adm-actions{width:100%;gap:6px}
+ .adm-top{gap:12px}
+ .adm-actions .btn,.adm-tools .btn,.adm-key .btn{font-size:12px;padding:9px 10px}
+ .adm-actions .btn{flex:auto}
+ .adm-tabs button{flex:1;flex-direction:column;gap:4px;font-size:12px;padding:7px 4px;line-height:1.3;align-self:stretch}
+ .adm-tabs svg{display:none}
+ .adm-filters .adm-search{flex-basis:100%}
+ .adm-filters select{flex:auto;max-width:100%}
+ .adm-form :is(input,select){font-size:16px}
+}

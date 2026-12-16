@@ -1,0 +1,20 @@
+.printFrame{position:fixed;top:0;left:-200vw;width:210mm;height:297mm;border:none}
+#side .navItem{padding-block:9px;margin:1px 0}
+#side nav h4{margin:17px 13px 6px}
+#side nav{padding-bottom:14px}
+#side .agency{margin:2px 0 13px}
+#side .sideFoot{padding:8px 0}
+#side{scrollbar-width:thin;scrollbar-color:#dae5e2 transparent}
+#dialog .mHead{position:sticky;top:0;background:white;z-index:4}
+#dialog .mHead h2{overflow-wrap:anywhere}
+@media(min-width:1081px) and (max-height:940px){
+ #side .navItem{padding-block:7px;font-size:13px}
+ #side nav h4{margin:12px 13px 4px}
+ #side .brand{min-height:62px}
+ #side .agency{margin-bottom:8px}
+}
+@media(min-width:1081px) and (max-height:808px){
+ #side .navItem{padding-block:6px}
+ #side nav h4{margin-top:8px}
+ #side .agency{display:none}
+}

@@ -1,0 +1,16 @@
+.contract-tools { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:18px; }
+.contract-tools p { flex:1 1 290px; font:13px/1.5 system-ui,sans-serif; color:var(--muted); margin:0; }
+.contract-page { padding:clamp(14px,4vw,42px); border:1px solid var(--line); font:14px/1.48 system-ui,sans-serif; color:#16283a; background:white; overflow-wrap:anywhere; }
+.contract-page .contract-meta, .contract-page .contract-end div {display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;}
+.contract-page .contract-meta {font-weight:650; font-size:.8em; color:#09634e; text-transform:uppercase; letter-spacing:.06em; border-bottom:2px solid; padding-bottom:.65em;}
+.contract-page h2 {font-size:1.8em; margin:.55em 0;}
+.contract-page h3 {font-size:1em; margin:1em 0 .15em; color:#09634e; break-after:avoid;}
+.contract-page p {font-size:inherit; color:inherit; margin:0 0 .5em; white-space:pre-wrap; orphans:2; widows:2;}
+.contract-page [data-field] {background:#fff1c8; padding:0 3px; cursor:text; display:inline-block; min-width:5em; min-height:1em; max-width:100%;}
+.contract-page [data-field]:focus {outline:2px solid #c89209;}
+.contract-page .contract-end {break-inside:avoid; padding:1em 0 5em;}
+.contract-page .contract-end b {min-width:35%;}
+@media print {
+  .contract-page { padding:0; border:none; font-size:10pt; line-height:1.3; }
+  .contract-page h3 {margin-top:.65em;}
+}

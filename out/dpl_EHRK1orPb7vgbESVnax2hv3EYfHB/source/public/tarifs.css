@@ -1,0 +1,10 @@
+.tarifs {border-top:1px solid var(--line);padding-top:20px;display:grid;gap:13px}
+.tarifs p {font-size:13px;color:var(--muted)}
+.tarifs-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tarifs-grid label {display:flex;flex-direction:column;justify-content:space-between}
+.tarifs-simulation {border-radius:12px;padding:14px 16px;background:#eff9f5;color:#115441;font-size:13px}
+.tarifs-simulation div {display:flex;justify-content:space-between;gap:12px;margin-top:6px;flex-wrap:wrap}
+@media(max-width:620px){
+  .tarifs-grid{grid-template-columns:minmax(0,1fr)}
+  .tarifs-grid input{font-size:16px}
+}

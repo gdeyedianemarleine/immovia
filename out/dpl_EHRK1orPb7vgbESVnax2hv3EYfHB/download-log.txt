@@ -1,0 +1,180 @@
+🔑 Got authentication token
+
+🔍 Fetching deployment info for: dpl_EHRK1orPb7vgbESVnax2hv3EYfHB
+   Resolving teams...
+   Trying dpl_EHRK1orPb7vgbESVnax2hv3EYfHB in personal account...
+✅ Got deployment info
+
+📦 Deployment ID:  dpl_EHRK1orPb7vgbESVnax2hv3EYfHB
+🌐 Deployment URL: immovia-bonqklvrc-gdeyedianemarleine-2016s-projects.vercel.app
+📁 Project:        immovia-ci
+
+📋 Fetching file tree from API...
+
+✅ Got file tree (13 top-level entries)
+
+📁 Output directory: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source
+
+🗑️  Clearing previous download...
+
+⬇️  Downloading files...
+   (Use --verbose to see detailed progress)
+
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\api\index.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\Bold.woff
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\Regular.woff
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\Semibold.woff
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\abidjan.webp
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\admin.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\admin.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\apache-license.txt
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\app.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\app.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\audit.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\audit.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\conformite.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\conformite.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\contracts.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\contracts.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\dashboard.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\dashboard.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\deposits.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\deposits.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\field.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\field.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\finance.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\finance.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\font-license.txt
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\gestion.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\gestion.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icon192.png
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icon512.png
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icons-license.txt
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icons.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\index.html
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\inspections.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\inspections.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\install.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\install.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\login.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\login.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\loyers.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\loyers.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\manifest.webmanifest
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\mark.svg
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\maskable.svg
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\platform.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\platform.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\quotes.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\quotes.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\sw.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\tarifs.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\tarifs.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\tower.svg
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\visits.css
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\visits.js
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\auth.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\conformite.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\finance.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\package-lock.json
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\package.json
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\paystack.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\platform-store.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\seed.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\server.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\tarifs.mjs
+✅ Downloaded: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\vercel.json
+
+🎉 All files processed successfully!
+
+📊 Running comparison...
+
+📁 Total files: 64
+   ✅ Downloaded: 64
+   ⏭️  Skipped: 0
+   ❌ Failed: 0
+💾 Total size: 0.99 MB
+
+📈 File types breakdown:
+   js                20 files
+   css               18 files
+   mjs                9 files
+   woff               3 files
+   txt                3 files
+   svg                3 files
+   json               3 files
+   png                2 files
+   webp               1 files
+   html               1 files
+
+🌳 File structure tree:
+
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\api\index.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\auth.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\conformite.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\finance.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\package-lock.json
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\package.json
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\paystack.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\platform-store.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\abidjan.webp
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\admin.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\admin.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\apache-license.txt
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\app.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\app.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\audit.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\audit.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\Bold.woff
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\conformite.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\conformite.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\contracts.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\contracts.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\dashboard.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\dashboard.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\deposits.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\deposits.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\field.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\field.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\finance.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\finance.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\font-license.txt
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\gestion.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\gestion.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icon192.png
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icon512.png
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icons-license.txt
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\icons.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\index.html
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\inspections.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\inspections.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\install.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\install.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\login.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\login.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\loyers.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\loyers.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\manifest.webmanifest
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\mark.svg
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\maskable.svg
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\platform.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\platform.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\quotes.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\quotes.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\Regular.woff
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\Semibold.woff
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\sw.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\tarifs.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\tarifs.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\tower.svg
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\visits.css
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\public\visits.js
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\seed.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\server.mjs
+├── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\tarifs.mjs
+└── 📄 C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\source\vercel.json
+
+✨ Download and verification complete!
+📄 Full log saved to: C:\Users\LebestAchi\Desktop\gestlocatif\out\dpl_EHRK1orPb7vgbESVnax2hv3EYfHB\download-log.txt
+   (Use --verbose to see file tree and skipped files)
+

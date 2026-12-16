@@ -1,0 +1,70 @@
+.dpStats,.dpFigures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-bottom:20px}
+.dpStats .panel,.dpBar,.dpHead,.dpActions,.dpNote,.dpCard,.dpCard strong,.dpForm .dpConfirm{display:flex;align-items:center;gap:12px}
+.dpStats .panel{padding:20px}
+.dpStats i,.dpCard i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e8f7f2;color:var(--green);flex:none}
+.dpStats b,.dpFigures b{display:block;font-size:clamp(16px,1.45vw,23px);letter-spacing:-.5px;margin-top:5px}
+.dpList{overflow:hidden}
+.dpList p{padding:20px}
+.dpBar{padding:18px 22px;justify-content:space-between}
+.dpBar input{width:min(100%,360px)}
+.dpRow{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr 1.2fr 20px;align-items:center;gap:12px;width:100%;font-weight:500;font-size:13px;text-align:left;padding:16px 22px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.dpRow small,.dpCard small,.dpHead small{margin-top:4px}
+.dpRow:hover,.dpTitles{background:#f8fafb}
+.dpTitles{font-size:12px;color:var(--muted);font-weight:600}
+.dpTag{justify-self:start;padding:5px 9px;background:#f1f4f8;color:#5a6779;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.dpS1,.dpS2{background:#fff1dc;color:#98510b}
+.dpS3{background:#ece9ff;color:#6553b8}
+.dpS4{background:#e7f0ff;color:#325ca4}
+.dpS5{background:#def6ee;color:#057653}
+.dpBox,.dpForm{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.dpHead{justify-content:space-between;padding-bottom:6px}
+.dpCard{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);text-align:left;justify-content:start}
+.dpCard:hover{border-color:#93d7bb;background:#fcfffe}
+.dpCard strong{font-size:12px;color:var(--green);gap:5px;margin-left:auto;white-space:nowrap}
+.dpCard>svg{color:#8c9aab}
+.dpActions{flex-wrap:wrap;justify-content:end;margin-top:4px}
+.dpNote{background:#f1f6ff;color:#37536f;padding:13px;border-radius:10px;font-size:13px;line-height:1.65}
+.dpForm label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:13px}
+.dpForm :is(input,textarea){font-weight:400}
+.dpForm .dpConfirm input{accent-color:var(--green);width:17px;height:17px;flex-shrink:0}
+.dpFigures{padding:14px;background:#edf8f5;border-radius:10px;margin:0;gap:10px}
+.dpFigures b{font-size:15px}
+.dpError{font-size:13px;color:#b12f22}
+.dpError:empty,#dpCalc:empty{display:none}
+.dpPaper{padding:22px;border:1px solid var(--line);font-size:13px;line-height:1.7}
+.dpPaper h1{font-size:21px}
+.dpPaper h2{margin:14px 0 6px}
+.dpPaper table{width:100%;border-collapse:collapse;margin:12px 0;table-layout:fixed}
+.dpPaper :is(td,th){text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+.dpPaper th{background:#eff6f4}
+.dpPaper footer{margin-top:25px}
+@media(max-width:920px){
+ .dpStats .panel{padding:14px;align-items:start;flex-direction:column}
+ .dpRow{padding:14px;font-size:12px;gap:6px}
+}
+@media(max-width:740px){
+ .dpRow{grid-template-columns:1fr auto;gap:9px;padding:17px}
+ .dpRow span[data-title]{display:flex;justify-content:space-between;grid-column:1/-1}
+ .dpRow span[data-title]:before{content:attr(data-title);color:var(--muted)}
+ .dpRow .dpTag{grid-area:1/2}
+ .dpRow>svg,.dpTitles{display:none}
+ .dpBar{padding:14px;flex-wrap:wrap}
+ .dpBar :is(input,select){width:100%}
+ .dpStats{grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+ .dpStats .panel{flex-direction:row;align-items:center;padding:9px 12px}
+ .dpStats i{width:32px;height:32px}
+ .dpStats .panel div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:1}
+ .dpStats b{margin:0;font-size:14px}
+ .dpStats small{font-size:11px}
+}
+@media(max-width:550px){
+ .dpCard{display:grid;grid-template-columns:32px 1fr 16px;gap:4px 10px;padding:10px}
+ .dpCard i{width:32px;height:32px;grid-row:1/3}
+ .dpCard strong{grid-column:2;margin:0}
+ .dpCard>svg{grid-area:1/3/3/4}
+ .dpHead{align-items:start;flex-direction:column;gap:6px}
+ .dpFigures{grid-template-columns:1fr}
+ .dpFigures div{display:flex;align-items:center;justify-content:space-between}
+ .dpBox .btn{flex:auto}
+ .dpPaper{padding:9px;font-size:12px}
+}
