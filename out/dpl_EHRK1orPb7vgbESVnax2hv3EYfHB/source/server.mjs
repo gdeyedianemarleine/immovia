@@ -490,6 +490,7 @@ async function respond(req,res){
   const user=auth.session(req)
   check(user,'Authentification requise.',401)
   check(!req.headers['x-user-id'] || req.headers['x-user-id']===String(user.id),'Compte de session modifié.',401)
+  if(user.role==='superadmin')check(auth.mfaEnabled(user.id),'Activez la double authentification avant d’accéder aux données.',403)
   const store=storeFor(user)
   const manager=['manager','superadmin'].includes(user.role)
   if(Object.hasOwn(financeSchema,kind))check(manager,'Réservé aux responsables.',403)

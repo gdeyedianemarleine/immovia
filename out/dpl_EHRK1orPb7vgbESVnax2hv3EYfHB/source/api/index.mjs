@@ -1,5 +1,6 @@
-import {get,put,head,BlobNotFoundError,BlobPreconditionFailedError} from '@vercel/blob'
-import {randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
+import {get,put,head,list,del,BlobNotFoundError,BlobPreconditionFailedError} from '@vercel/blob'
+import {randomBytes,createCipheriv,createDecipheriv,timingSafeEqual} from 'node:crypto'
+import {pruneExpiredSnapshots,snapshotPathForDate} from '../backups.mjs'
 import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -17,14 +18,14 @@ function seal(files,key){
  const data=cipher.update(gzipSync(raw))
  return Buffer.concat([iv,data,cipher.final(),cipher.getAuthTag()])
 }
-function open(bytes,key){
+export function open(bytes,key){
  const cipher=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12))
  cipher.setAuthTag(bytes.subarray(-16))
  const files=JSON.parse(gunzipSync(Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]),{maxOutputLength:max}))
  if(!files['agency.sqlite.auth.sqlite']||!files['agency.sqlite']||Object.keys(files).some(n=>!filename.test(n)))throw Error('Invalid archive')
  return files
 }
-export async function dispatch(req,res,storage={get,put,head}){
+export async function dispatch(req,res,storage={get,put,head,list,del}){
  res.setHeader('Content-Type','application/json; charset=utf-8')
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-ImmoVia-Sync','poll')
@@ -36,6 +37,37 @@ export async function dispatch(req,res,storage={get,put,head}){
  const key=Buffer.from(process.env.VAULT_KEY,'hex')
  let dir,app
  try{
+  if(url.pathname==='/api/internal/backup'){
+   if(req.method!=='GET')return fail(405,'Méthode non autorisée.')
+   const expected=Buffer.from(process.env.CRON_SECRET||'')
+   const match=typeof req.headers.authorization==='string'&&req.headers.authorization.match(/^Bearer ([^\s]+)$/)
+   const supplied=Buffer.from(match?.[1]||'')
+   if(!expected.length||expected.length!==supplied.length||!timingSafeEqual(expected,supplied))
+    return fail(401,'Authentification requise.')
+   const day=new Date().toISOString().slice(0,10)
+   const current=await storage.get(path,{access:'private',useCache:false})
+   let backup='empty'
+   if(current){
+    const bytes=Buffer.from(await new Response(current.stream).arrayBuffer())
+    open(bytes,key)
+    const target=snapshotPathForDate(day)
+    let existing
+    try{existing=await storage.head(target)}
+    catch(e){if(!(e instanceof BlobNotFoundError))throw e}
+    if(existing)backup='already-exists'
+    else{
+     try{
+      await storage.put(target,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false})
+      backup='created'
+     }catch(e){
+      if(e instanceof BlobPreconditionFailedError)backup='already-exists'
+      else throw e
+     }
+    }
+   }
+   const removed=await pruneExpiredSnapshots(storage,day,30)
+   return res.end(JSON.stringify({ok:true,backup,removed}))
+  }
   let prior
   if(req.method!=='GET'&&storage.head){
    try{prior=await storage.head(path)}
