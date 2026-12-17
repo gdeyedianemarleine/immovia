@@ -120,6 +120,84 @@ const schema = {
   ...workflow
 }
 const kinds = Object.keys(schema)
+
+const R = { read: 1, write: 0, del: 0 }
+const W = { read: 1, write: 1, del: 0 }
+const F = { read: 1, write: 1, del: 1 }
+
+const rolePermissions = {
+  superadmin: Object.fromEntries(kinds.map(k => [k, F])),
+  manager: Object.fromEntries(kinds.map(k => [k, F])),
+  agent: Object.assign(Object.fromEntries(kinds.map(k => [k, W])), { agency: R }),
+  viewer: Object.fromEntries(kinds.map(k => [k, R])),
+  comptable: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    const writeKinds = ['payments', 'reconciliations']
+    for (const k of kinds) if (writeKinds.includes(k)) base[k] = W
+    base['agency'] = R
+    base['mandates'] = R
+    base['properties'] = Object.assign({}, W, { del: 0 })
+    return base
+  })(),
+  caisse: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    const writeKinds = ['payments', 'deposits', 'settlements', 'returns']
+    for (const k of kinds) if (writeKinds.includes(k)) base[k] = W
+    base['agency'] = R
+    base['mandates'] = R
+    base['properties'] = Object.assign({}, W, { del: 0 })
+    return base
+  })(),
+  juriste: (function() {
+    const base = {}
+    for (const k of kinds) {
+      if (['mandates', 'properties', 'lots', 'developments'].includes(k)) {
+        base[k] = W
+      } else if (['inspections', 'quotes', 'deposits', 'settlements', 'returns'].includes(k)) {
+        base[k] = R
+      } else {
+        base[k] = R
+      }
+    }
+    base['agency'] = R
+    return base
+  })(),
+  foncier: (function() {
+    const base = {}
+    for (const k of kinds) {
+      if (['properties', 'lots', 'developments', 'mandates'].includes(k)) {
+        base[k] = F
+      } else if (['contacts', 'leases'].includes(k)) {
+        base[k] = W
+      } else {
+        base[k] = R
+      }
+    }
+    base['agency'] = R
+    return base
+  })(),
+  inspecteur: (function() {
+    const base = {}
+    for (const k of kinds) {
+      if (['inspections', 'visits'].includes(k)) {
+        base[k] = F
+      } else if (k === 'contacts') {
+        base[k] = R
+      } else {
+        base[k] = R
+      }
+    }
+    base['agency'] = R
+    return base
+  })()
+}
+
+function can(kind, perm, user) {
+  const perms = rolePermissions[user.role] || {}
+  const p = perms[kind]
+  return p ? p[perm] || 0 : 0
+}
+
 const choices = {
   role:['Locataire','Propriétaire','Prospect'],
   'properties.type':['Appartement','Villa','Studio','Commerce','Maison','Immeuble'],
@@ -429,7 +507,7 @@ function validateWorkflow(kind,r,old,data) {
   Object.assign(r.snapshot,{deposit,quote})
 }
 
-  const store = {state,list,get,kinds,close:()=>db.close(),conformite:createConformite(db),
+  const store = {db, state,list,get,kinds,close:()=>db.close(),conformite:createConformite(db),
     audit:()=>db.prepare("SELECT seq,at,action,kind,id,actor FROM audit ORDER BY seq DESC LIMIT 1000").all(),
     write:(...args)=>transaction(()=>mutate(...args))
   }
@@ -495,12 +573,12 @@ async function respond(req,res){
   check(user,'Authentification requise.',401)
   check(!req.headers['x-user-id'] || req.headers['x-user-id']===String(user.id),'Compte de session modifié.',401)
   const store=storeFor(user)
-  const manager=['manager','superadmin'].includes(user.role)
-  if(Object.hasOwn(financeSchema,kind))check(manager,'Réservé aux responsables.',403)
+
+  if(Object.hasOwn(financeSchema,kind))check(can(kind,'read',user),'Réservé aux responsables.',403)
 
   if(kind==='backup'){
-    check(manager,'Sauvegarde réservée aux responsables.',403)
-    const backupSvc = createBackupService(db, {agencyName: store.get('agency', 1)?.name || 'Agence', agencyId: user.agencyId})
+    check(can('backup','read',user),'Sauvegarde réservée aux responsables.',403)
+    const backupSvc = createBackupService(store.db, {agencyName: store.get('agency', 1)?.name || 'Agence', agencyId: user.agencyId})
 
     if(method==='GET' && !rest.length){
       return json(await backupSvc.listBackups())
@@ -510,17 +588,20 @@ async function respond(req,res){
       return json(await backupSvc.restoreBackup(backupDate, {mode: 'dry-run'}))
     }
     if(method==='POST' && rest.length===0){
-      const { type='full', encrypt } = data
+      const postData = await body(req, kind)
+      check(auth.session(req)?.id===user.id,'Session expirée.',401)
+      const { type='full', encrypt } = postData
       return json(await backupSvc.createBackup({ encryptPassphrase: encrypt || process.env.VAULT_KEY, type }))
     }
     if(method==='DELETE' && rest.length===1){
+      check(can('backup','del',user),'Droits insuffisants.',403)
       const [, backupKey] = pathname.split('/')
       return json(await backupSvc.deleteBackup(backupKey))
     }
     check(false,'Action non supportée.',404)
   }
   if(kind==='conformite'){
-    check(manager,'Réservé aux responsables.',403)
+    check(can('conformite','read',user),'Réservé aux responsables.',403)
     check(!rest.length,'Introuvable.',404)
     const data=method==='GET'?undefined:await body(req,kind)
     check(auth.session(req)?.id===user.id,'Session expirée.',401)
@@ -529,7 +610,7 @@ async function respond(req,res){
     return json(result)
   }
   if(kind==='rgpd'){
-    check(manager,'Espace RGPD réservé aux responsables.',403)
+    check(can('rgpd','read',user),'Espace RGPD réservé aux responsables.',403)
     const data=method==='GET'?undefined:await body(req,kind)
     check(auth.session(req)?.id===user.id,'Session expirée.',401)
     const result=store.rgpd.handle(method, rest, data, user)
@@ -537,7 +618,7 @@ async function respond(req,res){
     return json(result)
   }
   if(method==='GET'&&pathname==='/api/audit'){
-    check(manager,'Journal réservé aux responsables.',403)
+    check(can('audit','read',user),'Journal réservé aux responsables.',403)
     return json({rows:store.audit()})
   }
   if (method === 'GET' && pathname === '/api/events') {
@@ -549,7 +630,7 @@ async function respond(req,res){
   }
   if (method === 'GET' && pathname === '/api/state') {
     const records=store.state()
-    if(manager)records.conformite=store.conformite('GET',undefined,undefined,user).rows
+    if(can('conformite','read',user))records.conformite=store.conformite('GET',undefined,undefined,user).rows
     else for(const k of Object.keys(financeSchema))delete records[k]
     if (new URL(req.url,'http://localhost').searchParams.get('photos')==='0') {
       for(const report of records.inspections) for(const item of report.items){
@@ -561,12 +642,13 @@ async function respond(req,res){
   check(store.kinds.includes(kind) && !rest.length, 'Ressource introuvable.',404)
   if (method === 'GET') return json(id ? store.get(kind,id) : store.list(kind))
   check(id ? ['PUT','DELETE','PATCH'].includes(method) : method === 'POST', 'Méthode non autorisée.',405)
-  check(manager||(user.role==='agent' && method!=='DELETE' && kind!=='agency'),'Droits insuffisants.',403)
+  if(method==='DELETE') check(can(kind,'del',user),'Droits insuffisants.',403)
+  else check(can(kind,'write',user),'Droits insuffisants.',403)
   const data=method==='DELETE'?null:await body(req,kind)
   check(auth.session(req)?.id===user.id,'Session expirée.',401)
   if(data&&['payments','deposits','settlements','returns'].includes(kind))data.agent=user.name
   if(kind==='payments'&&data?.method==='Paystack'){
-    check(manager,'Réservé aux responsables.',403)
+    check(can('payments','write',user),'Réservé aux responsables.',403)
     const secret=process.env['PAYSTACK_SECRET_KEY_'+user.agencyId]||(user.agencyId===1?process.env.PAYSTACK_SECRET_KEY:'')
     const proof=await verifyPaystack({reference:data.reference,amount:Number(data.amount)},{secret})
     check(proof.paidAt.slice(0,10)===data.date,'La date diffère de celle de Paystack.')

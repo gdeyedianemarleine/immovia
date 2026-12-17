@@ -23,7 +23,7 @@ function login(value) {
   return value.trim().toLowerCase()
 }
 function role(value) {
-  check(['manager','agent','viewer'].includes(value),'Rôle non autorisé.')
+  check(['superadmin','manager','agent','viewer','comptable','caisse','juriste','foncier','inspecteur'].includes(value),'Rôle non autorisé.')
   return value
 }
 function bool(value) {

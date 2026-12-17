@@ -1,8 +1,8 @@
 let sessionUser=null,sessionStream=null,selfUpdate=false,signingOut=false
-const canWrite=()=>!!sessionUser&&sessionUser.role!=='viewer'
+const canWrite=()=>!!sessionUser&&!['viewer'].includes(sessionUser.role)
 const canDelete=()=>['superadmin','manager'].includes(sessionUser?.role)
 const isAdmin=()=>sessionUser?.role==='superadmin'
-const roleTitle=()=>({superadmin:'Super Admin',agent:'Agent immobilier',manager:'Responsable',viewer:'Lecteur'})[sessionUser?.role]
+const roleTitle=()=>({superadmin:'Super Admin',agent:'Agent immobilier',manager:'Responsable',viewer:'Lecteur',comptable:'Comptable',caisse:'Caisse',juriste:'Juriste',foncier:'Foncier',inspecteur:'Inspecteur'})[sessionUser?.role]
 const allows=k=>platformRoutes.includes(k)?isAdmin():['audit','conformite','finance'].includes(k)?canDelete():true
 function endSession(){
  sessionStream?.close()

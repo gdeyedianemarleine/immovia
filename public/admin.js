@@ -1,11 +1,16 @@
 ;(() => {
   const tabs={users:['Utilisateurs','users'],agencies:['Agences','building'],events:['Journal de sécurité','shield']}
-  const roles={superadmin:'Super Admin',manager:'Responsable',agent:'Agent immobilier',viewer:'Lecteur'}
+  const roles={superadmin:'Super Admin',manager:'Responsable',agent:'Agent immobilier',viewer:'Lecteur',comptable:'Comptable',caisse:'Caisse',juriste:'Juriste',foncier:'Foncier',inspecteur:'Inspecteur'}
   const scopes={
     manager:'Gère les dossiers et les paramètres de son agence. Peut supprimer des fiches et consulter le journal de l’agence.',
     agent:'Consulte, crée et modifie les dossiers de son agence, sans suppression ni modification des paramètres.',
     viewer:'Consulte uniquement les dossiers de son agence.',
-    superadmin:'Administre les comptes et les agences. Gère les dossiers de son agence.'
+    superadmin:'Administre les comptes et les agences. Gère les dossiers de son agence.',
+    comptable:'Gère les paiements, rapprochements bancaires et états financiers. Lecture seule sur les autres dossiers.',
+    caisse:'Gère les encaissements, dépôts, règlements et remboursements. Lecture seule sur les autres dossiers.',
+    juriste:'Gère les mandats, biens, lots et programmes. Consulte les états des lieux, devis, dépôts et règlements.',
+    foncier:'Gère entièrement biens, lots, programmes, mandats. Crée/modifie contacts et baux. Lecture seule sur le reste.',
+    inspecteur:'Gère entièrement les visites et états des lieux. Consulte les contacts. Lecture seule sur le reste.'
   }
   const action=(cmd,title,symbol='',cls='btn')=>`<button type="button" data-adm="${cmd}" class="${cls}">${symbol?icon(symbol,16):''}${title}</button>`
   const option=(value,label,selected)=>`<option value="${esc(value)}" ${String(value)===String(selected)?'selected':''}>${esc(label)}</option>`
