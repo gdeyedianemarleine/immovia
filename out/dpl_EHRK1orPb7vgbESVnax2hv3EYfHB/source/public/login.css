@@ -1,4 +1,7 @@
 body.locked{background:#fff}
+#login .loginBoot{grid-column:1/-1;display:grid;place-content:center;justify-items:center;gap:12px;min-height:100dvh;color:#142825;text-align:center}
+#login .loginBoot strong{font-size:18px}
+#login .loginBoot span{color:#51615f;line-height:1.5}
 body.locked>:not(#login,dialog,#toasts),body:not(.locked)>#login{display:none}
 #login{min-height:100dvh;display:grid;grid-template-columns:1fr 49%;background:white}
 .loginRetry{margin:auto;grid-column:1/-1}
