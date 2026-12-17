@@ -1,0 +1,5 @@
+#login .installLink{font-size:13px;color:var(--green);min-height:36px;align-self:center;margin-bottom:4px}
+#login .installLink:hover{text-decoration:underline}
+#connectionLost{padding:26px;width:420px}
+#connectionLost::backdrop{background:#f6f8fa;backdrop-filter:none}
+#connectionLost p{line-height:1.55;color:var(--muted);margin:15px 0}

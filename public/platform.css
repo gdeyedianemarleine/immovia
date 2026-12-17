@@ -1,0 +1,57 @@
+#side .saMode{display:flex;align-items:center;gap:10px;color:#006f50;border-radius:9px;margin:4px 5px 22px;padding:12px 14px;background:#e8f6f1;font-size:13px;font-weight:700}
+#side .saMode+nav .navItem{padding-block:12px}
+#side .saMode+nav h4{margin:20px 12px 8px}
+#side .saMode+nav h4:first-child{margin-top:0}
+.saGraphs{display:grid;grid-template-columns:1.45fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.saPanel{padding:20px 22px}
+.saPanel>.panelTitle{margin-bottom:16px;flex-wrap:wrap}
+.saPanel .panelTitle select{font-size:12px;padding:7px 10px}
+.saLink{font-size:12px;color:var(--green)}
+.saBarList{display:flex;flex-direction:column;gap:11px;min-height:210px;justify-content:center}
+.saBarList button{display:grid;grid-template-columns:minmax(90px,28%) minmax(0,1fr) 22px;gap:14px;align-items:center;text-align:left;font-size:12.5px;font-weight:500;padding:2px 0}
+.saBarList button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.saBarList button i{height:12px;background:#eff4f5;border-radius:5px}
+.saBarList button b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#008c69,#27c597);transform-origin:left;animation:grow .5s ease}
+.saBarList button:hover,.saLegend button:hover{color:var(--green)}
+@keyframes grow{from{transform:scaleX(.15)}}
+.saMix{display:flex;flex-direction:column}
+.saDistribution{display:flex;gap:8%;align-items:center;margin:auto 0;padding:6px 0 18px}
+.saPie{display:grid;place-items:center;width:min(47%,174px);aspect-ratio:1;border-radius:50%}
+.saPie div{background:white;border-radius:50%;width:77%;height:77%;display:grid;align-content:center;text-align:center}
+.saPie b{font-size:28px}
+.saLegend{flex:1;display:grid;gap:11px}
+.saLegend button{font-size:12.5px;font-weight:500;justify-content:start;gap:9px}
+.saLegend i,.saBadge:before{content:'';height:9px;width:9px;border-radius:50%;background:var(--tint)}
+.saLegend b{margin-left:auto}
+.saMix>small{line-height:1.55;font-size:11.5px}
+.saEvent,.saDueRow,.saName,.saBadge,.saSummary,.saFilters{display:flex;align-items:center;gap:10px}
+.saEvent,.saDueRow{padding:12px 0;border-top:1px solid #edf1f4;font-size:12.5px;width:100%;text-align:left}
+.saName{min-width:0;flex:1;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.saName b,.saEvent i{background:#e0f5ef;color:#067655;display:grid;place-items:center;border-radius:10px;width:35px;height:35px;flex:none;font-size:12px}
+.saDueRow:nth-child(2n) .saName b,.saEvent i{background:#e9f0fc;color:#446db8}
+.saDueRow small,.saName small,.saEvent small{margin-top:3px}
+.saDueRow:hover{background:#f9fcfb}
+.saDueRow>span:nth-child(3){width:112px;margin-left:8px;text-align:right}
+.saEvent time{margin-left:auto;white-space:nowrap;font-size:11px;color:var(--muted)}
+.saEvent div{overflow-wrap:anywhere;min-width:0}
+.saBadge{gap:6px;white-space:nowrap;justify-self:start;padding:5px 9px;font-weight:600;font-size:11px;border-radius:18px;background:color-mix(in srgb,var(--tint) 11%,white);color:color-mix(in srgb,var(--tint) 63%,#132a33)}
+.saBadge:before{width:7px;height:7px}
+.saSummary{font-size:12px;color:#526474;margin-top:10px}
+#saDue{margin-bottom:14px}
+#saDue p{color:var(--muted);font-size:13px}
+.saLine{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr 110px;align-items:center;gap:12px;border-top:1px solid var(--line);padding:14px 0;font-size:13px}
+.saFilters{justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.saFilters input{width:min(100%,345px)}
+.saHeader{font-weight:600;color:var(--muted);font-size:12px}
+#saForm select{width:100%;margin-top:5px}
+#saForm p{color:#a83624}
+#saForm p:empty{display:none}
+#saHistory{margin-top:18px;font-size:13px}
+#saHistory p{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#saResults>small{margin-top:20px}
+#signIn .demoTypes{display:flex;gap:10px}
+#signIn .demoTypes .btn{flex:1;min-height:48px;font-size:14px;color:var(--green);border-radius:11px;border-color:#cadfd7}
+#signIn .demoTypes .btn:hover{background:#eefbf6}
+@media(max-width:1230px){.saGraphs{grid-template-columns:1.25fr 1fr}.saPanel{padding:16px}.saDueRow>span:nth-child(3){width:auto}.saEvent{flex-wrap:wrap}.saEvent time{white-space:normal}.saLegend button{font-size:12px}}
+@media(max-width:930px){.saGraphs{grid-template-columns:1fr}.saDistribution{max-width:430px;width:100%;align-self:center}.saLine{grid-template-columns:1fr 1fr}.saHeader{display:none}.saLine .btn{grid-column:1/-1}.saLine>.saBadge{justify-self:end}.saLine>span:nth-child(4){text-align:right}}
+@media(max-width:580px){.saDueRow{display:grid;grid-template-columns:1fr auto;gap:6px}.saDueRow>.saBadge{justify-self:end}.saDueRow>span:nth-child(3){margin:0;font-size:11px;text-align:left;grid-column:1/-1;padding-left:45px}.saDueRow>span:nth-child(3) small{display:inline;margin-left:6px}.saDueRow>svg{display:none}.saFilters input,.saFilters select{width:100%}.saName{font-size:12px}.saEvent time{font-size:10px}.saBarList button{font-size:11px;grid-template-columns:112px minmax(0,1fr) 18px;gap:8px}.saKpis .kpi strong{font-size:17px}.saKpis .kpi span{font-size:11px}.saKpis .kpi{padding:12px 9px}.saLegend button{font-size:11px}.saDistribution{gap:5%}#signIn .demoTypes .btn{font-size:12px;padding:10px}}

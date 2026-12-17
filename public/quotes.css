@@ -1,0 +1,56 @@
+.qt-list,.qt-form{overflow-wrap:anywhere}
+.qt-empty{padding:42px 16px;text-align:center;color:var(--muted);display:grid;gap:13px;justify-items:center}
+.qt-empty svg,.qt-more,.qt-flex strong{color:var(--green)}
+.qt-bar,.qt-buttons,.qt-flex{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qt-bar,.qt-row{padding:18px 22px}
+.qt-bar,.qt-buttons{flex-wrap:wrap}
+.qt-bar label{position:relative;flex:1;min-width:180px;max-width:380px}
+.qt-bar svg{position:absolute;top:12px;left:12px;color:var(--muted)}
+.qt-bar input{width:100%;padding-left:38px}
+.qt-row{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 125px;gap:14px;align-items:center;border-top:1px solid var(--line);font-size:13px}
+.qt-row small,.qt-form small{margin:4px 0}
+.qt-tag{border-radius:15px;font-size:12px;font-weight:600;color:#245ca5;background:#edf5ff;display:inline-block;padding:4px 10px}
+.qt-tag.done{color:#0a7050;background:#e5f8ee}
+.qt-tag.draft{color:#945912;background:#fff3d9}
+.qt-form,.qt-lines,.qt-form fieldset,.qt-totals{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.qt-lines:empty:before{content:'Aucune intervention prévue.';text-align:center;color:var(--muted)}
+.qt-form fieldset{border:1px solid var(--line);background:#fafcfe;margin:0;padding:15px;border-radius:12px;font-size:13px;gap:12px;min-width:0}
+.qt-form label{display:grid;font-size:13px;font-weight:600;gap:6px;min-width:0;align-content:start}
+.qt-form :is(input,select,textarea){font-weight:400;width:100%;font-size:14px}
+.qt-flex label{flex:1}
+.qt-flex .icon-btn{align-self:flex-end;color:#b34040}
+.qt-grid,.qt-price,.qt-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qt-price{grid-template-columns:minmax(0,1fr) 96px 165px}
+.qt-compare{font-size:12px;line-height:1.5;color:#53657b}
+.qt-compare b{display:block;color:var(--ink)}
+.qt-totals{padding:16px;background:#eaf9f3;border-radius:12px;color:#005e46;font-size:13px;gap:10px}
+.qt-sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.qt-totals p{padding-top:12px;border-top:1px solid #cce7dc;font-weight:600}
+.qt-totals small{color:#35645a}
+.qt-buttons{justify-content:flex-end}
+.qt-error{color:#a82a28;background:#fff2ee;border-radius:8px;padding:12px}
+.qt-preview{display:grid;gap:14px;overflow:auto;line-height:1.6;font-size:13px}
+.qt-preview h1{font-size:21px}
+.qt-preview table{border-collapse:collapse;text-align:left;font-size:12px;width:100%}
+.qt-preview :is(th,td){border:1px solid var(--line);padding:8px;vertical-align:top}
+.qt-preview th{background:#f5f8fb}
+.qt-preview footer{display:none}
+@media(max-width:1020px){
+.qt-row{grid-template-columns:1fr 1fr}
+.qt-row button{grid-column:1/-1}
+}
+@media(max-width:600px){
+.qt-grid{grid-template-columns:minmax(0,1fr)}
+.qt-price{grid-template-columns:1fr 1.7fr}
+.qt-price label:first-child{grid-column:1/-1}
+.qt-form fieldset{padding:11px}
+.qt-sums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qt-bar,.qt-row{padding:13px}
+.qt-bar select,.qt-buttons button{width:100%}
+.qt-preview table,.qt-preview tbody,.qt-preview tr,.qt-preview td{display:block}
+.qt-preview thead{display:none}
+.qt-preview tr{margin-bottom:10px}
+.qt-preview td:nth-child(3):before{content:'Quantité · '}
+.qt-preview td:nth-child(4):before{content:'Prix unitaire (FCFA) · '}
+.qt-preview td:nth-child(5):before{content:'Total (FCFA) · '}
+}

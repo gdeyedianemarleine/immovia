@@ -1,0 +1,48 @@
+.au-panel{overflow:hidden;scroll-margin-top:84px;container-type:inline-size;container-name:audit}
+.au-head,.au-filters,.au-pages,.au-pages div,.au-action,.au-filters label{display:flex;align-items:center}
+.au-head,.au-pages{justify-content:space-between;flex-wrap:wrap;padding:18px 22px;gap:12px}
+.au-head div{min-width:0;overflow-wrap:anywhere}
+.au-head small,.au-row small{margin-top:4px}
+.au-filters{flex-wrap:wrap;gap:10px;padding:0 22px 18px;font-size:13px}
+.au-filters input[type=search]{flex:2 1 240px}
+.au-filters select{flex:1 1 175px}
+.au-filters label{flex:1 1 172px;gap:8px;color:var(--muted)}
+.au-filters input[type=date]{flex:1;min-width:0;color:var(--ink)}
+.au-filters button{padding:9px 5px;color:var(--green)}
+.au-filters button:hover{text-decoration:underline}
+.au-results h3{background:#f5f8fa;border-block:1px solid var(--line);padding:10px 22px;font-size:13px;color:#536479}
+.au-row{display:grid;grid-template-columns:76px 145px minmax(105px,1fr) minmax(150px,1.45fr) 75px;align-items:center;gap:14px;padding:14px 22px;font-size:13px;overflow-wrap:anywhere}
+.au-row+.au-row,.au-pages{border-top:1px solid var(--line)}
+.au-row:hover{background:#f9fcfb}
+.au-time,.au-pages{font-variant-numeric:tabular-nums;color:#526177}
+.au-time small{font-size:11px}
+.au-actor,.au-action,.au-record{font-weight:600}
+.au-action{gap:9px}
+.au-action i{display:grid;place-items:center;background:#f1f4f8;border-radius:9px;width:33px;height:33px;flex:none}
+.au-create i{background:#e1f8f0;color:#037955}
+.au-update i{background:#eaf2ff;color:#366dc0}
+.au-delete i{background:#ffefed;color:#bd423c}
+.au-row button,.au-gone{justify-self:end}
+.au-pages{font-size:13px;padding-block:12px}
+.au-pages div{gap:8px}
+.au-pages button:first-child svg{transform:rotate(180deg)}
+.au-empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.au-empty button{margin-top:14px}
+@container audit (max-width:700px){
+ .au-row{grid-template-columns:1fr 1fr minmax(35px,auto);grid-template-areas:'action time open' 'record record open' 'actor actor open';gap:5px 10px;padding:14px}
+ .au-time{grid-area:time;text-align:right;font-size:12px}
+ .au-time small{display:inline;margin-left:6px}
+ .au-action{grid-area:action;font-size:12px}
+ .au-action i{width:25px;height:25px;border-radius:7px}
+ .au-record{grid-area:record}
+ .au-actor{grid-area:actor;font-weight:400;color:var(--muted);font-size:12px}
+ .au-actor:before{content:"Par "}
+ .au-row button,.au-gone{grid-area:open}
+ .au-head,.au-filters,.au-results h3,.au-pages{padding-inline:14px}
+ .au-filters label{flex-basis:180px}
+}
+@container audit (max-width:420px){
+ .au-row{grid-template-columns:1fr minmax(90px,auto);grid-template-areas:'action time' 'record open' 'actor open'}
+ .au-filters{gap:8px}
+ .au-head .btn{width:100%}
+}
