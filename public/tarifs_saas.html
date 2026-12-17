@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Tarifs SaaS ImmoVia · Gestion Locative</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#007d58">
+  <link rel="icon" href="/mark.svg">
+  <style>
+    @font-face{font-family:Open;src:url(/Regular.woff);font-weight:400;font-display:swap}
+    @font-face{font-family:Open;src:url(/Semibold.woff);font-weight:500 600;font-display:swap}
+    @font-face{font-family:Open;src:url(/Bold.woff);font-weight:700 900;font-display:swap}
+    :root{
+      --green:#007d58;
+      --green-dark:#006245;
+      --green-soft:#e2f5ee;
+      --ink:#162438;
+      --muted:#5f7083;
+      --line:#e3e8ee;
+      --bg:#f6f8fa;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 Open,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--green);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+    .topbar-in{max-width:1040px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-1px;color:var(--ink)}
+    .brand:hover{text-decoration:none}
+    .brand span{color:var(--green)}
+    .nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+    .nav a{color:#415266}
+    .nav a.active,.nav a:hover{color:var(--green)}
+    .nav .cta{background:var(--green);color:#fff;padding:9px 16px;border-radius:9px}
+    .nav .cta:hover{background:var(--green-dark);color:#fff;text-decoration:none}
+    .hero{max-width:1040px;margin:32px auto 0;padding:0 24px}
+    .hero-box{background:linear-gradient(125deg,#00684a,#008c63);color:#fff;border-radius:18px;padding:34px 36px;box-shadow:0 8px 24px #005b4018}
+    .badge{display:inline-block;background:#ffffff24;border:1px solid #ffffff38;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:12px}
+    .hero-box h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.8px;line-height:1.2}
+    .hero-box p{margin:0;color:#e3faf1;max-width:740px;font-size:14.5px}
+    .wrap{max-width:1040px;margin:24px auto 48px;padding:0 24px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 30px;box-shadow:0 2px 6px #16243806}
+    .card h2{margin:0 0 12px;font-size:18px;letter-spacing:-.3px;color:var(--ink);display:flex;align-items:center;gap:10px}
+    .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--green-soft);color:var(--green);font-size:13px;font-weight:700;flex:none}
+    .tarifs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .tarif-card{border:2px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px}
+    .tarif-card.featured{border-color:var(--green);background:#f2faf7}
+    .tarif-card.featured h3{color:var(--green-dark)}
+    .tarif-card h3{margin:0 0 8px;font-size:22px;font-weight:700}
+    .tarif-card p{margin:0 0 16px;color:#2c3e52;line-height:1.5}
+    .tarif-amount{display:flex;align-items:end;gap:6px;margin-bottom:6px}
+    .tarif-amount big{font-size:32px;font-weight:700;color:var(--ink)}
+    .tarif-amount span{font-size:18px;color:var(--muted)}
+    .features{margin-top:auto}
+    .features-list{list-style:none;padding:0;margin:0 0 16px}
+    .features-list li{display:flex;align-items:gap:8px;margin-bottom:8px}
+    .features-list svg{width:16px;height:16px;fill:var(--green);flex-shrink:0}
+    .btn{display:inline-block;text-align:center;padding:12px 24px;border-radius:8px;font-weight:600;text-decoration:none}
+    .btn-primary{background:var(--green);color:#fff}
+    .btn-primary:hover{background:var(--green-dark)}
+    footer{border-top:1px solid var(--line);background:#fff;padding:24px;font-size:13px;color:var(--muted)}
+    .foot-in{max-width:1040px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .foot-links{display:flex;gap:16px;flex-wrap:wrap}
+    @media(max-width:680px){
+      .tarifs-grid{grid-template-columns:1fr}
+      .hero-box,.card{padding:22px 18px}
+      table,thead,tbody,tr,th,td{display:block}
+      thead{display:none}
+      tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:10px}
+      td{border:0;padding:4px 0}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Immo<span>Via</span></a>
+      <nav class="nav" aria-label="Navigation">
+        <a href="/">Accueil</a>
+        <a href="/tarifs_saas.html" class="active">Tarifs</a>
+        <a href="/politique_confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU / CGV</a>
+        <a href="/mentions_legales.html">Mentions légales</a>
+        <a href="/" class="cta">Connexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-box">
+      <span class="badge">Tarification transparente · 100% FCFA</span>
+      <h1>Tarifs SaaS ImmoVia</h1>
+      <p>Des formules simples et adaptées à votre activité immobilière en Côte d’Ivoire. Tous les prix sont en Francs CFA (XOF) hors taxes.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <article class="card">
+      <h2><span class="num">1</span> Formules disponibles</h2>
+      <div class="tarifs-grid">
+        <div class="tarif-card essence">
+          <h3>Essentiel</h3>
+          <div class="tarif-amount">
+            <big>25 000 FCFA</big>
+            <span>/ mois</span>
+          </div>
+          <p>Idéal pour les petites agences ou les agents qui débutent leur activité de gestion locative.</p>
+          <ul class="features-list">
+            <li>✅ Jusqu'à 30 biens gérés</li>
+            <li>✅ 3 utilisateurs autorisés</li>
+            <li>✅ Gestion locative complète</li>
+            <li>✅ Quittances et reçus</li>
+            <li>✅ Suivi des loyers et relevés propriétaires</li>
+            <li>✅ Export PDF des états des lieux</li>
+          </ul>
+          <a href="/inscription.html" class="btn btn-primary">Commencer</a>
+        </div>
+
+        <div class="tarif-card pro featured">
+          <h3>Pro</h3>
+          <div class="tarif-amount">
+            <big>45 000 FCFA</big>
+            <span>/ mois</span>
+          </div>
+          <p>La solution complète pour les agences en croissance, avec toutes les fonctionnalités avancées.</p>
+          <ul class="features-list">
+            <li>✅ Biens illimités</li>
+            <li>✅ Jusqu'à 15 utilisateurs</li>
+            <li>✅ Lotissements et foncier</li>
+            <li>✅ États des lieux photo intégrés</li>
+            <li>✅ Gestion des cautions et départs</li>
+            <li>✅ Vérification Paystack</li>
+            <li>✅ Comptabilité rapprochements/reversements</li>
+            <li>✅ Console conformité ARTCI/RGPD</li>
+          </ul>
+          <a href="/inscription.html" class="btn btn-primary">Essayer Pro</a>
+        </div>
+
+        <div class="tarif-card entreprise">
+          <h3>Entreprise</h3>
+          <div class="tarif-amount">
+            <big>Sur devis</big>
+          </div>
+          <p>Pour les organisations pluridisciplinaires avec des besoins spécifiques.</p>
+          <ul class="features-list">
+            <li>✅ Multi-agences</li>
+            <li>✅ Utilisateurs illimités</li>
+            <li>✅ Paramétrage de rétention dédié</li>
+            <li>✅ Accompagnement personnalisé</li>
+            <li>✅ Engagements SLA sur mesure</li>
+            <li>✅ Intégration API sur mesure</li>
+          </ul>
+          <a href="/contact.html" class="btn btn-primary">Demander un devis</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span class="num">2</span> Paiements acceptés</h2>
+      <p>ImmoVia accepte les paiements suivants, adaptés au marché ivoirien :</p>
+      <ul>
+        <li><strong>Virement bancaire</strong> - Transfert depuis votre compte bancaire</li>
+        <li><strong>Mobile Money</strong> - Wave, Orange Money, MTN Mobile Money, Moov Money</li>
+        <li><strong>Chèque</strong> - Chèque à l'ordre d'ImmoVia</li>
+        <li><strong>Paystack</strong> - Paiement en ligne sécurisé</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2><span class="num">3</span> Conditions générales</h2>
+      <ul>
+        <li><strong>Abonnement mensuel</strong> : le paiement se règle mensuellement. Les formules Essentiel et Pro sont renouvelables tacitement.</li>
+        <li><strong>Période d'essai</strong> : 14 jours gratuits pour toutes les formules (sur demande).</li>
+        <li><strong>Remboursement</strong> : les paiements sont non remboursables après 14 jours.</li>
+        <li><strong>Résiliation</strong> : possible à tout moment depuis votre tableau de bord admin. Les données restent accessibles 30 jours après résiliation.</li>
+        <li><strong>TVA</strong> : les tarifs SaaS sont HT. La TVA sera appliquée selon votre situation juridique.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2><span class="num">4</span> Simulation de vos besoins</h2>
+      <div id="simulation-tarifs" class="tarifs-simulation" aria-live="polite" style="display:none;background:#f2faf7;border-left:4px solid var(--green);padding:16px;border-radius:8px;font-size:14px;color:#115441"></div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="foot-in">
+      <span>© 2026 ImmoVia · Abidjan, Côte d’Ivoire</span>
+      <div class="foot-links">
+        <a href="/">Accueil</a>
+        <a href="/tarifs_saas.html">Tarifs SaaS</a>
+        <a href="/politique_confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU / CGV</a>
+        <a href="/mentions_legales.html">Mentions légales</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/tarifs.js"></script>
+</body>
+</html>
