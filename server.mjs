@@ -3,6 +3,7 @@ import {createConformite} from './conformite.mjs'
 import {validateTarifs} from './tarifs.mjs'
 import {verifyPaystack} from './paystack.mjs'
 import { createBackupService } from './backup.mjs'
+import {createRgpd} from './rgpd.mjs'
 import {existsSync} from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { createServer } from 'node:http'
@@ -428,10 +429,12 @@ function validateWorkflow(kind,r,old,data) {
   Object.assign(r.snapshot,{deposit,quote})
 }
 
-  return {state,list,get,kinds,close:()=>db.close(),conformite:createConformite(db),
+  const store = {state,list,get,kinds,close:()=>db.close(),conformite:createConformite(db),
     audit:()=>db.prepare("SELECT seq,at,action,kind,id,actor FROM audit ORDER BY seq DESC LIMIT 1000").all(),
     write:(...args)=>transaction(()=>mutate(...args))
   }
+  store.rgpd = createRgpd(db, {get:list.get||get,list,get:store.get,check, audit:store.audit})
+  return store
 }
 export async function application(DB_PATH,cloud=false){
 const auth = await createAuth({
@@ -522,6 +525,14 @@ async function respond(req,res){
     const data=method==='GET'?undefined:await body(req,kind)
     check(auth.session(req)?.id===user.id,'Session expirée.',401)
     const result=store.conformite(method,id,data,user)
+    if(method!=='GET')broadcast(user.agencyId,{kind,method})
+    return json(result)
+  }
+  if(kind==='rgpd'){
+    check(manager,'Espace RGPD réservé aux responsables.',403)
+    const data=method==='GET'?undefined:await body(req,kind)
+    check(auth.session(req)?.id===user.id,'Session expirée.',401)
+    const result=store.rgpd.handle(method, rest, data, user)
     if(method!=='GET')broadcast(user.agencyId,{kind,method})
     return json(result)
   }

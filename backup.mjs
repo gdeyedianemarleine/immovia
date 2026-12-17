@@ -30,7 +30,7 @@ function sha256Hex(value) {
   return createHash('sha256').update(value).digest('hex')
 }
 
-function sealEncrypted(envelope, passphrase) {
+export function sealEncrypted(envelope, passphrase) {
   check(
     typeof passphrase === 'string' && passphrase.length >= 12 && passphrase.length <= 256,
     'La phrase secrète doit contenir entre 12 et 256 caractères.'
@@ -56,7 +56,7 @@ function sealEncrypted(envelope, passphrase) {
   }
 }
 
-function openEncrypted(input, passphrase) {
+export function openEncrypted(input, passphrase) {
   check(
     typeof passphrase === 'string' && passphrase.length > 0,
     'Phrase secrète requise pour déchiffrer la sauvegarde.',

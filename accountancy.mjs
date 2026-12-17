@@ -16,7 +16,7 @@ const SYSCOHADA_ACCOUNTS = {
   2: { code: '2', name: 'Capitaux propres', type: 'PATRI' },
   20: { code: '20', name: 'Capital', type: 'CAPTAUX' },
   21: { code: '21', name: 'Réserves', type: 'CAPTAUX' },
-  22: { code: '22', name: 'Résultat de l'exercice', type: 'CAPTAUX' },
+  22: { code: '22', name: 'Résultat de l\'exercice', type: 'CAPTAUX' },
 
   // 3 - Comptes de passif (Passif)
   3: { code: '3', name: 'Passif', type: 'PASSIF' },
