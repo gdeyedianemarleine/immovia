@@ -1,0 +1,144 @@
+name: Security
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-audit:
+    name: Security Audit & Policy Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit (high+)
+        run: npm audit --audit-level=high
+
+      - name: Check for committed secrets and sensitive files
+        shell: bash
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+
+          const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
+            .split('\0')
+            .filter(Boolean);
+
+          const forbiddenFiles = [];
+          const findings = [];
+
+          const secretPatterns = [
+            { name: 'Private key block', re: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/ },
+            { name: 'Google API key (AIza)', re: /AIza[0-9A-Za-z_-]{35}/ },
+            { name: 'Live secret key (sk_live)', re: /sk_live_[0-9A-Za-z]{16,}/ },
+            { name: 'AWS access key', re: /AKIA[0-9A-Z]{16}/ },
+            { name: 'GitHub PAT', re: /ghp_[0-9A-Za-z]{36}/ }
+          ];
+
+          const binaryExt = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|pdf|zip|exe|msi|apk|aab|sqlite|db)$/i;
+
+          for (const file of tracked) {
+            const base = file.split('/').pop();
+            if (
+              ((base === '.env' || base.startsWith('.env.')) &&
+                !['.env.example', '.env.sample', '.env.template'].includes(base)) ||
+              /\.(pem|key|p12|pfx|jks|keystore)$/i.test(base)
+            ) {
+              forbiddenFiles.push(file);
+            }
+
+            if (file === '.github/workflows/security.yml' || binaryExt.test(file)) continue;
+            if (!fs.existsSync(file)) continue;
+
+            const stat = fs.statSync(file);
+            if (!stat.isFile() || stat.size > 2 * 1024 * 1024) continue;
+
+            const content = fs.readFileSync(file, 'utf8');
+            for (const { name, re } of secretPatterns) {
+              if (re.test(content)) {
+                findings.push(file + ': ' + name);
+              }
+            }
+          }
+
+          if (forbiddenFiles.length) {
+            console.error('Forbidden sensitive files committed:', forbiddenFiles.join(', '));
+            process.exit(1);
+          }
+          if (findings.length) {
+            console.error('Potential hardcoded secrets detected:\n - ' + findings.join('\n - '));
+            process.exit(1);
+          }
+          console.log('Secret & sensitive file scan passed across ' + tracked.length + ' tracked file(s).');
+          EOF
+
+      - name: Verify strict CSP headers in server.mjs and vercel.json
+        shell: bash
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+
+          const requiredDirectives = [
+            "default-src 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'none'",
+            "base-uri 'none'",
+            "form-action 'self'"
+          ];
+
+          const verifyCsp = (source, csp) => {
+            if (!csp || typeof csp !== 'string') {
+              throw new Error(source + ': missing Content-Security-Policy header');
+            }
+            for (const dir of requiredDirectives) {
+              if (!csp.includes(dir)) {
+                throw new Error(source + ': CSP missing required directive: ' + dir);
+              }
+            }
+            if (csp.includes('unsafe-eval')) {
+              throw new Error(source + ': CSP must not allow unsafe-eval');
+            }
+            if (/(?:default-src|script-src)[^;]*(?:\*|https:|http:)/.test(csp)) {
+              throw new Error(source + ': CSP default-src/script-src must not allow wildcards or external schemes');
+            }
+          };
+
+          // 1. Verify server.mjs
+          const serverSrc = fs.readFileSync('server.mjs', 'utf8');
+          const serverMatch = serverSrc.match(/setHeader\(\s*['"]Content-Security-Policy['"]\s*,\s*(['"])([\s\S]*?)\1\s*\)/);
+          if (!serverMatch) throw new Error('server.mjs: Content-Security-Policy header not found');
+          verifyCsp('server.mjs', serverMatch[2]);
+          if (!serverSrc.includes("'X-Content-Type-Options','nosniff'") && !serverSrc.includes('"X-Content-Type-Options"')) {
+            throw new Error('server.mjs: missing X-Content-Type-Options nosniff');
+          }
+
+          // 2. Verify vercel.json
+          const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+          const allHeaders = (vercel.headers || []).flatMap((h) => h.headers || []);
+          const cspHeader = allHeaders.find((h) => h.key && h.key.toLowerCase() === 'content-security-policy');
+          verifyCsp('vercel.json', cspHeader && cspHeader.value);
+          const nosniff = allHeaders.find((h) => h.key && h.key.toLowerCase() === 'x-content-type-options' && h.value === 'nosniff');
+          if (!nosniff) throw new Error('vercel.json: missing X-Content-Type-Options nosniff');
+
+          console.log('Strict CSP and security header checks passed for server.mjs and vercel.json.');
+          EOF

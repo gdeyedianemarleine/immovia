@@ -1,42 +1,74 @@
-body.locked{background:#fff}
+/* EDA Style - Login Page */
+
+/* Colors */
+:root {
+  --eda-primary: #008374;
+  --eda-secondary: #f85a40;
+  --eda-dark: #1a3c40;
+  --eda-success: #28a745;
+  --eda-warning: #ffc107;
+  --eda-info: #17a2b8;
+  --eda-danger: #dc3545;
+}
+
+body.locked {background: #fff}
 body.locked>:not(#login,dialog,#toasts),body:not(.locked)>#login{display:none}
-#login{min-height:100dvh;display:grid;grid-template-columns:1fr 49%;background:white}
+#login{min-height:100dvh;display:grid;grid-template-columns:1fr 49%;background:linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)}
 .loginRetry{margin:auto;grid-column:1/-1}
 .loginPanel{display:flex;flex-direction:column;padding:clamp(24px,4.6vh,60px) clamp(32px,4vw,84px) 28px}
 .loginTop,.loginTop button,.loginFoot,.loginOr,.loginField>div,.loginArt span,.myAccount{display:flex;align-items:center}
 .loginTop{justify-content:space-between;gap:12px}
-.loginTop .brand{padding:0;min-height:auto;font-size:28px;letter-spacing:-1.35px}
-.loginTop button{font-size:13px;gap:7px;color:#51615f}
-.loginTop button:hover{color:var(--green)}
+.loginTop .brand{padding:0;min-height:auto;font-size:28px;letter-spacing:-1.35px;font-family: 'Montserrat', sans-serif;font-weight:600;color: var(--eda-dark)}
+.loginTop button{font-size:13px;gap:7px;color:#51615f;background:none;border:none;cursor:pointer}
+.loginTop button:hover{color: var(--eda-primary)}
 #signIn{width:min(100%,415px);margin:auto;padding:35px 0;animation:enter .4s ease-out}
-#signIn h1{font-size:36px;letter-spacing:-1.4px;font-weight:700;color:#142825}
-#signIn>p{margin:8px 0 32px;font-size:15px;color:#657472}
+#signIn h1{font-size:36px;letter-spacing:-1.4px;font-weight:700;color:#142825;font-family: 'Montserrat', sans-serif}
+#signIn>p{margin:8px 0 32px;font-size:15px;color:#657472;font-family: 'Open Sans', sans-serif}
 .loginField{margin-top:21px}
-.loginField label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#263831}
-.loginField>div{height:51px;border:1px solid #d9e0de;border-radius:11px;color:#788685;padding-left:16px;box-shadow:0 2px 3px #12312203}
-.loginField>div:focus-within{box-shadow:0 0 0 3px #00865f15;border-color:#00986b;color:#00865f}
-.loginField input{background:none;flex:1;outline:none;box-shadow:none;width:100%;height:100%;border:none;font-size:14px;color:var(--ink);padding:0 13px}
+.loginField label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#263831;font-family: 'Open Sans', sans-serif}
+.loginField>div{height:51px;border:1px solid #d9e0de;border-radius:11px;color:#788685;padding-left:16px;box-shadow:0 2px 3px #12312203;transition: all 0.3s ease}
+.loginField>div:focus-within{box-shadow:0 0 0 3px #00837440;border-color: var(--eda-primary);color: var(--eda-primary)}
+.loginField input{background:none;flex:1;outline:none;box-shadow:none;width:100%;height:100%;border:none;font-size:14px;color:var(--ink);padding:0 13px;font-family: 'Open Sans', sans-serif}
 .loginField input::placeholder{color:#8b9698}
-.reveal{height:100%;padding:0 15px}
-.reveal:hover{color:var(--green)}
-.loginSubmit,#demoButton{width:100%;border-radius:11px;min-height:51px;font-size:15px;gap:11px}
-.loginSubmit{margin-top:29px}
-#demoButton{color:#047956;background:#fff;border-color:#cadfd7}
+.reveal{height:100%;padding:0 15px;cursor:pointer}
+.reveal:hover{color: var(--eda-primary)}
+.loginSubmit,#demoButton{width:100%;border-radius:11px;min-height:51px;font-size:15px;gap:11px;transition: all 0.3s ease; font-family: 'Montserrat', sans-serif;font-weight:500}
+.loginSubmit{margin-top:29px;background: var(--eda-primary);border-color: var(--eda-primary);color: white;cursor: pointer}
+.loginSubmit:hover{background: #006f61;border-color: #006f61;transform: translateY(-2px);box-shadow: 0 4px 8px rgba(0,0,0,0.2)}
+.loginSubmit:active{transform: translateY(0)}
+#demoButton{color: var(--eda-primary);background:#fff;border-color:#cadfd7}
 #demoButton:hover{background:#f1faf7}
-.loginOr{gap:14px;font-size:13px;color:#798886;justify-content:center;margin:16px 0}
+.loginOr{gap:14px;font-size:13px;color:#798886;justify-content:center;margin:16px 0; font-family: 'Open Sans', sans-serif}
 .loginOr:before,.loginOr:after{content:'';height:1px;flex:1;background:#e3e9e6}
-.loginFoot{color:#75827f;font-size:12px;gap:7px;justify-content:center}
+.loginFoot{color:#75827f;font-size:12px;gap:7px;justify-content:center; font-family: 'Open Sans', sans-serif}
+.loginLegal{margin-top:8px;text-align:center;font-size:11.5px;color:#798886;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-family: 'Open Sans', sans-serif}
+.loginLegal a{color:#506460;text-decoration:none;font-weight:500}
+.loginLegal a:hover{color: var(--eda-primary);text-decoration:underline}
 .loginArt{position:relative;overflow:hidden;border-radius:24px;margin:18px 18px 18px 0;background:#e3ecd4}
 .loginArt img{position:absolute;height:100%;width:100%;object-fit:cover;object-position:50% 51%}
-.loginArt span{position:absolute;bottom:28px;left:28px;padding:10px 15px;color:white;background:#0b302cd4;backdrop-filter:blur(12px);font-size:13px;font-weight:500;border-radius:24px;gap:7px;border:1px solid #ffffff42}
-#loginError{margin-top:15px;padding:12px;background:#fff3f1;color:#a53932;border-radius:9px;font-size:13px}
+.loginArt span{position:absolute;bottom:28px;left:28px;padding:10px 15px;color:white;background:#0b302cd4;backdrop-filter:blur(12px);font-size:13px;font-weight:500;border-radius:24px;gap:7px;border:1px solid #ffffff42;font-family: 'Open Sans', sans-serif}
+#loginError{margin-top:15px;padding:12px;background:#fff3f1;color:#a53932;border-radius:9px;font-size:13px;display:flex;align-items:center;gap:10px; font-family: 'Open Sans', sans-serif}
+#loginError:before{content: '⚠';}
 .myAccount{gap:14px}
-.myAccount b{background:#d8f4e9;color:var(--green);border-radius:50%;width:50px;height:50px;display:grid;place-items:center}
+.myAccount b{background:#d8f4e9;color:var(--green);border-radius:50%;width:50px;height:50px;display:grid;place-items:center;font-family: 'Open Sans', sans-serif}
 #signOut{color:#aa342f}
 #side nav{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#dae5e2 transparent}
 #side .agency,#side .sideFoot{flex-shrink:0}
 #side .navItem{padding-block:7px}
-#side nav h4{margin:12px 12px 4px}
+#side nav h4{margin:12px 12px 4px;font-family: 'Montserrat', sans-serif;font-weight:600}
+
+#preloader {
+  display: none;
+}
+
+/* MFA Styles - EDA Style */
+.mfa-login{margin-top:15px;font-size:13px;color:#49605b; font-family: 'Open Sans', sans-serif}
+.mfa-login summary{cursor:pointer;font-weight:600;color: var(--eda-primary)}
+.mfa-login label{margin-top:12px;display:grid;gap:6px; font-family: 'Open Sans', sans-serif}
+.mfa-login small{display:block;margin-top:6px;line-height: 1.45}
+.mfa-key{font:14px monospace;background:#f2f9f6;user-select:all}
+.mfa-error{color:#b42318;font-size:14px}
+
 @media(max-height:790px) and (min-width:851px){
  .loginPanel{padding-block:24px}
  #signIn{padding:22px 0}
@@ -72,9 +104,3 @@ body.locked>:not(#login,dialog,#toasts),body:not(.locked)>#login{display:none}
 }
 @media(max-width:360px){.loginPanel{padding:18px 16px}.loginFoot{font-size:10px}}
 .loginTop .brand{display:flex;align-items:center}
-.mfa-login{margin-top:15px;font-size:13px;color:#49605b}
-.mfa-login summary{cursor:pointer;font-weight:600;color:var(--green)}
-.mfa-login label{margin-top:12px;display:grid;gap:6px}
-.mfa-login small{display:block;margin-top:6px;line-height:1.45}
-.mfa-key{font:14px monospace;background:#f2f9f6;user-select:all}
-.mfa-error{color:#b42318;font-size:14px}

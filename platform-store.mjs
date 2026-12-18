@@ -1,19 +1,29 @@
 import {randomUUID} from 'node:crypto'
 
-const day=ms=>new Date(ms).toISOString().slice(0,10)
 function requireValue(ok,message,status=422){
  if(!ok)throw Object.assign(Error(message),{status})
 }
 
-export function platformStore(db,{write,log,agency,production}){
+// Plans SaaS par défaut (configurables par Super Admin)
+export const DEFAULT_SAAS_PLANS = {
+  'Essentiel': { amount: 25000, currency: 'XOF', period: 'monthly', features: ['Contacts, biens, baux', 'Paiements & quittances', 'Visites & états des lieux', 'Journaux d\'audit', 'Support email'] },
+  'Pro': { amount: 45000, currency: 'XOF', period: 'monthly', features: ['Tout Essentiel +', 'Rapprochements bancaires', 'Reversements propriétaires', 'Conformité ARTCI', 'Comptabilité SYSCOHADA', 'Devis & réparations', 'Garanties (dépôts/retours)', 'Support prioritaire'] },
+  'Entreprise': { amount: null, currency: 'XOF', period: 'custom', features: ['Tout Pro +', 'Multi-agences illimité', 'API & webhooks', 'SSO / SAML', 'SLA garanti', 'Formation incluse', 'Account manager dédié'] }
+}
+
+export function platformStore(db,{write,log,agency,production,day}){
  db.exec(`
  CREATE TABLE IF NOT EXISTS agency_keys(agencyId INTEGER PRIMARY KEY REFERENCES agencies(id),uuid TEXT UNIQUE NOT NULL,initialized INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS subscriptions(
- agencyId INTEGER PRIMARY KEY REFERENCES agencies(id),plan TEXT NOT NULL,amount INTEGER NOT NULL,
- status TEXT NOT NULL,renewal TEXT NOT NULL,revision INTEGER NOT NULL);
+  agencyId INTEGER PRIMARY KEY REFERENCES agencies(id),plan TEXT NOT NULL,amount INTEGER NOT NULL,
+  status TEXT NOT NULL,renewal TEXT NOT NULL,revision INTEGER NOT NULL,
+  suspendedAt TEXT);
+ CREATE TABLE IF NOT EXISTS agence_suspendre(
+  agencyId INTEGER PRIMARY KEY REFERENCES agencies(id),suspendAt TEXT NOT NULL
+ );
  CREATE TABLE IF NOT EXISTS subscription_history(
- agencyId INTEGER NOT NULL,revision INTEGER NOT NULL,actor TEXT NOT NULL,at TEXT DEFAULT CURRENT_TIMESTAMP,
- details TEXT NOT NULL,PRIMARY KEY(agencyId,revision));
+  agencyId INTEGER NOT NULL,revision INTEGER NOT NULL,actor TEXT NOT NULL,at TEXT DEFAULT CURRENT_TIMESTAMP,
+  details TEXT NOT NULL,PRIMARY KEY(agencyId,revision));
  CREATE INDEX IF NOT EXISTS events_activity ON events(action,date);
  `)
  const key=id=>db.prepare('SELECT * FROM agency_keys WHERE agencyId=?').get(id)
@@ -23,18 +33,64 @@ export function platformStore(db,{write,log,agency,production}){
  })
  const mark=id=>db.prepare('UPDATE agency_keys SET initialized=1 WHERE agencyId=?').run(id)
  const current=id=>db.prepare('SELECT * FROM subscriptions WHERE agencyId=?').get(id)
- const record=(actor,id,{plan,amount,status,renewal,revision})=>{
+ const record=(actor,id,{plan,amount,status,renewal,revision,suspendedAt})=>{
    requireValue(agency(id),'Agence introuvable.',404)
    requireValue(revision===(current(id)?.revision??0),'Abonnement modifié entre-temps. Actualisez la liste.',409)
    requireValue(typeof plan==='string'&&plan.trim()&&plan.length<=80,'Indiquez une formule de 80 caractères maximum.')
    requireValue(['Actif','Essai','Résilié'].includes(status),'Statut incorrect.')
    requireValue(Number.isSafeInteger(amount)&&amount>=0&&amount<=1e10,'Tarif mensuel invalide.')
    requireValue(typeof renewal==='string'&&/^\d{4}-\d\d-\d\d$/.test(renewal)&&Number.isFinite(Date.parse(renewal))&&day(renewal)===renewal,'Date incorrecte.')
-   db.prepare('INSERT OR REPLACE INTO subscriptions VALUES(?,?,?,?,?,?)').run(id,plan.trim(),amount,status,renewal,revision+1)
+   db.prepare('INSERT OR REPLACE INTO subscriptions VALUES(?,?,?,?,?,?,?)').run(id,plan.trim(),amount,status,renewal,revision+1,suspendedAt||null)
    const result=current(id)
    db.prepare('INSERT INTO subscription_history(agencyId,revision,actor,details) VALUES(?,?,?,?)').run(id,revision+1,actor,JSON.stringify(result))
    log(actor,'Abonnement · '+status,agency(id).name)
    return result
+ }
+ const syncOverdue=(actor, overdueDays=15)=>{
+   const today = day(Date.now())
+   const overdueSubs = db.prepare(`
+     SELECT s.*, a.name as agencyName
+     FROM subscriptions s
+     JOIN agencies a ON s.agencyId = a.id
+     WHERE s.status IN ('Actif','Essai')
+     AND s.renewal < ?
+     AND (julianday('now') - julianday(s.renewal)) >= ?
+   `).all(today, overdueDays)
+   const results = []
+   for(const sub of overdueSubs){
+     write(()=>{
+       const ag = agency(sub.agencyId)
+       const suspendedAt = day(Date.now())
+       db.prepare('UPDATE agencies SET active=0 WHERE id=?').run(sub.agencyId)
+       db.prepare('INSERT OR REPLACE INTO subscriptions VALUES(?,?,?,?,?,?,?)').run(
+         sub.agencyId, sub.plan, sub.amount, 'Échu', sub.renewal, sub.revision+1, suspendedAt
+       )
+       db.prepare('INSERT OR REPLACE INTO agence_suspendre(agencyId,suspendAt) VALUES(?,?)').run(sub.agencyId, suspendedAt)
+       db.prepare('UPDATE users SET version=version+1 WHERE agencyId=?').run(sub.agencyId)
+       db.prepare('DELETE FROM sessions WHERE userId IN (SELECT id FROM users WHERE agencyId=?)').run(sub.agencyId)
+       log(actor,'Suspension automatique - abonnement Échu',`${ag.name} (échéance: ${sub.renewal})`)
+     })
+     results.push({agencyId: sub.agencyId, agencyName: sub.agencyName, renewal: sub.renewal})
+   }
+   return results
+ }
+ const unsuspendAgency=(actor,id)=>{
+   const ag = agency(id)
+   if(!ag)throw Object.assign(Error('Agence introuvable.'),{status:404})
+   const susp = db.prepare('SELECT * FROM agence_suspendre WHERE agencyId=?').get(id)
+   if(!susp)throw Object.assign(Error('Agence pas suspendue ou réactivation manuelle autorisée.'),{status:403})
+   const suspendedAt = new Date(susp.suspendAt)
+   const now = Date.now()
+   const retention = 90*24*60*60*1000 // 90 jours en ms
+   if(now - suspendedAt > retention){
+     throw Object.assign(Error('Période de rétention (90 jours) écoulée. Suppression définitive nécessaire.'),{status:410})
+   }
+   write(()=>{
+     db.prepare('UPDATE agencies SET active=1 WHERE id=?').run(id)
+     db.prepare('DELETE FROM agence_suspendre WHERE agencyId=?').run(id)
+     log(actor,'Réactivation',ag.name)
+   })
+   return {agencyId: id, agencyName: ag.name}
  }
  function overview(){
    const rows=db.prepare(`SELECT a.id,a.name,a.active,count(u.id) AS members,
@@ -50,6 +106,15 @@ export function platformStore(db,{write,log,agency,production}){
  }
  function route(path,method,actor,data){
    if(path==='/api/admin/dashboard'&&method==='GET')return overview()
+   if(path==='/api/admin/saas-plans'&&method==='GET')return {plans: DEFAULT_SAAS_PLANS}
+   if(path==='/api/admin/subscriptions/sync'&&method==='POST')return syncOverdue(actor)
+   const unsuspendMatch=path.match(/^\/api\/admin\/agencies\/([1-9]\d*)\/unsuspend$/)
+   if(unsuspendMatch){
+     requireValue(method==='POST','Méthode non autorisée.',405)
+     const aid=Number(unsuspendMatch[1])
+     requireValue(Number.isSafeInteger(aid)&&agency(aid),'Agence introuvable.',404)
+     return unsuspendAgency(actor,aid)
+   }
    const match=path.match(/^\/api\/admin\/subscriptions\/([1-9]\d*)$/)
    requireValue(match,'Ressource introuvable.',404)
    const id=Number(match[1])
@@ -58,5 +123,5 @@ export function platformStore(db,{write,log,agency,production}){
    requireValue(method==='PUT','Méthode non autorisée.',405)
    return write(()=>record(actor,id,data))
  }
- return {route,key,mark,register,record}
+ return {route,key,mark,register,record,current,syncOverdue,unsuspendAgency}
 }

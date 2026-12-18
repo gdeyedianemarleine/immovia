@@ -1,32 +1,18 @@
 ;(()=>{
   const standalone=matchMedia('(display-mode: standalone)')
-  let promptEvent=null
-  window.addEventListener('beforeinstallprompt',event=>{
-    event.preventDefault()
-    promptEvent=event
-  })
   window.addEventListener('appinstalled',()=>{
-    promptEvent=null
     document.querySelectorAll('[data-install]').forEach(button=>button.remove())
     if(document.querySelector('#installGuide'))closeModal()
     toast('ImmoVia est installé.')
   })
   function guide(){
-    const body=modal('Installer ImmoVia',`<div id="installGuide" class="stack">
+    modal('Installer ImmoVia',`<div id="installGuide" class="stack">
       ${!isSecureContext?'<p>Ouvrez l’adresse HTTPS de votre agence pour installer l’application.</p>':''}
-      ${promptEvent?'<button type="button" class="btn primary" id="installNow">Installer sur cet appareil</button>':''}
       <p><b>Android</b><br>Dans Chrome, ouvrez le menu ⋮ puis « Ajouter à l’écran d’accueil » et « Installer ».</p>
       <p><b>iPhone et iPad</b><br>Dans Safari, choisissez « Partager », puis « Sur l’écran d’accueil » et « Ajouter ».</p>
       <p><b>Ordinateur</b><br>Dans Chrome ou Edge, sélectionnez l’icône d’installation dans la barre d’adresse ou recherchez « Installer ImmoVia » dans le menu du navigateur.</p>
       <small>Utilisez un appareil de confiance. Une connexion au serveur reste nécessaire après l’installation.</small>
     </div>`,465)
-    const install=body.querySelector('#installNow')
-    if(install)install.onclick=async()=>{
-      const event=promptEvent
-      promptEvent=null
-      install.remove()
-      try{await event.prompt()}catch{toast('Utilisez le menu de votre navigateur.','error')}
-    }
   }
   function addButton(target,style){
     if(!target||target.parentNode.querySelector('[data-install]'))return

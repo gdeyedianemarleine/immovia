@@ -78,7 +78,7 @@ window.renderLoyers = function(resource) {
       const cells=dues ? [
         contact, fullDate(row.d), money(row.lease.rent),money(row.sum),'<b>'+money(row.balance)+'</b>',
         '<span class="lr-status s'+row.status+'">'+statuses[row.status]+'</span>',
-        row.balance&&canWrite()?'<button class="btn" data-pay="'+row.lease.id+'">Encaisser</button>':''
+        row.balance&&canWrite()?'<button class="btn" data-pay="'+row.lease.id+'">Encaisser</button> '+(row.status<2?'<button class="btn" data-remind="'+row.lease.id+'">Relancer</button>':''):''
       ] : [
         '<button data-receipt="'+row.id+'" class="lr-link">'+esc(row.receipt)+'</button>',contact,
         monthName(row.month),fullDate(row.date),esc(row.method),'<b>'+money(row.amount)+'</b>',
@@ -101,6 +101,7 @@ window.renderLoyers = function(resource) {
     if(!btn)return
     if(btn.dataset.step){index+=size*Number(btn.dataset.step);draw()}
     if(btn.dataset.pay)collect(Number(btn.dataset.pay))
+    if(btn.dataset.remind)openReminderModal(Number(btn.dataset.remind),month)
     if(btn.dataset.receipt)showReceipt(Number(btn.dataset.receipt))
   }
   draw()

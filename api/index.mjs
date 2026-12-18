@@ -33,6 +33,7 @@ export async function dispatch(req,res,storage={get,put,head}){
  const url=new URL(req.url,'https://localhost')
  if(url.pathname==='/api/index'||url.pathname==='/api')url.pathname='/api/'+(url.searchParams.get('route')||'')
  if(!url.pathname.startsWith('/api/')||url.pathname==='/api/events')return fail(404,'Route inconnue.')
+ if(req.method==='GET'&&url.pathname==='/api/health')return res.end(JSON.stringify({ok:true,status:'healthy',mode:'production'}))
  const key=Buffer.from(process.env.VAULT_KEY,'hex')
  let dir,app
  try{

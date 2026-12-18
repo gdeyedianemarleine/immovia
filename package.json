@@ -11,6 +11,10 @@
     "test": "node --test *.test.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "2.9.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "postject": "^1.0.0-alpha.6"
   }
 }

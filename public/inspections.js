@@ -18,7 +18,7 @@
   const concerns=i=>['Dégradé','Manquant'].includes(i.condition)
   const names=items=>[...new Set(items.map(i=>i.room))]
   const image=(i,alt='Photographie de l’élément')=>i?.photo?.startsWith('data:image/jpeg;base64,')?`<img width="100" alt="${alt}" src="${esc(i.photo)}">`:''
-  const previous=(entry,i)=>entry?.items.find(x=>x.label===i.label&&x.room===i.room)
+  const previous=(entry,i)=>entry?.items.find(x=>x.label.toLowerCase()===i.label.toLowerCase()&&x.room.toLowerCase()===i.room.toLowerCase())
   const progress=items=>items.filter(i=>i.condition!==UNKNOWN).length+' / '+items.length+' vérifiés'
   const error=msg=>`<p class="ins-warn">${esc(msg)}</p>`
 
@@ -142,7 +142,7 @@
     if(!canWrite()||saved?.status===READY)return review(saved,entry)
     if(!exiting&&d.exit?.status===READY){
       const box=modal('Dossier clôturé',error('La sortie est déjà validée. L’entrée ne peut plus être modifiée.')+btn('exit','Consulter la sortie'))
-      box.querySelector('button').onclick=()=>review(d.exit,null)
+      box.querySelector('button').onclick=()=>editInspection(leaseId,OUT)
       return
     }
     const items=structuredClone(saved?.items||[])
@@ -158,7 +158,7 @@
       <small>${d.property.rooms} pièce(s) · ${esc(d.property.address)}, ${esc(d.property.city)}</small>
       ${entry?`<p class="ins-info">Entrée du ${fmtDate(entry.date)} · ${entry.keys} clé(s) · Eau ${esc(entry.water||'—')} · Électricité ${esc(entry.electricity||'—')}<br>Vérifiez chaque élément repris du constat d’entrée.</p>`:exiting?error('Aucune entrée validée. Justifiez son absence dans les observations avant validation. La validation de la sortie bloquera toute modification de l’entrée.'):''}
       <form class="ins-fields">
-        ${field('date','Date','date','required')}${field('agent','Agent','text','required')}
+        ${field('date','Date','date',`max="${today()}" required`)}${field('agent','Agent','text','required')}
         ${field('water','Index eau (m³)')}${field('electricity','Index électricité (kWh)')}
         ${field('keys',exiting?'Clés rendues':'Clés remises','number','min="0" required')}
         <label class="ins-full">Observations et réserves<textarea name="notes" rows="2" maxlength="8000">${esc(saved?.notes||'')}</textarea></label>
@@ -234,7 +234,7 @@
         i.photo=await reduce(e.target.files[0])
         draw()
       }catch(err){
-        issue.textContent='Photo non ajoutée. Utilisez une image JPEG ou PNG de moins de 20 Mo.'
+        issue.textContent=err?.message||'Photo non ajoutée. Utilisez une image JPEG ou PNG de moins de 20 Mo.'
       }finally{pending--}
     }
     function add(value){

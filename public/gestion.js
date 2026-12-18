@@ -5,7 +5,8 @@
   const choice = (key,label,...options) => ({key,label,options})
   const number = (key,label,min=0,max,step=1) => field(key,label,'number',{min,max,step})
   const optional = f => ({...f,optional:true})
-  const city = field('city','Commune ou ville')
+  const geoField = () => ({key:'city',label:'Commune ou ville',type:'geo',autocomplete:true})
+  const address = field('address','Adresse')
   const address = field('address','Adresse')
   const ownerField = relation('ownerId',owner,'contacts',owner)
   const property = relation('propertyId','Bien','properties')
@@ -24,7 +25,7 @@
     properties:{
       title:'Bien immobilier',columns:['name','type','rooms','ownerId','rent','occupancy'],filter:'occupancy',
       fields:[field('name','Nom ou désignation'),choice('type','Type','Appartement','Villa','Studio','Commerce','Maison','Immeuble'),
-        city,address,number('rooms','Pièces',1),optional(area),rent,ownerField]
+        geoField(),address,number('rooms','Pièces',1),optional(area),rent,ownerField]
     },
     leases:{
       title:'Bail',columns:['tenantId','propertyId','end','rent','term'],filter:'term',
@@ -37,7 +38,7 @@
     },
     developments:{
       title:'Lotissement',columns:['name','ownerId','area','lots','available'],filter:'city',
-      fields:[field('name','Nom du lotissement'),city,area,ownerField,reference]
+      fields:[field('name','Nom du lotissement'),geoField(),area,ownerField,reference]
     },
     lots:{
       title:'Lot',columns:['number','developmentId','area','price','status','clientId'],filter:'status',
@@ -129,7 +130,7 @@
     }
     results.onclick=e=>{
       const cmd=e.target.closest('button')?.dataset.action, row=e.target.closest('tr[data-id]')
-      if(row) return cmd==='print'?printContract(r,+row.dataset.id):showRecord(r,+row.dataset.id)
+      if(row) return cmd==='print'?window.printContract(r,+row.dataset.id):showRecord(r,+row.dataset.id)
       if(['next','prev'].includes(cmd)){ view.offset+=cmd==='next'?15:-15;draw() }
     }
     results.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('tr'))e.target.click()}
@@ -160,16 +161,27 @@
         ${receipts.map(p=>link('payments',p.id,p.receipt+' · '+fmtMonth(p.month)+' · '+money(p.amount))).join('')}</details>`:''}
       <div class="g-actions">
         ${canDelete()?action('delete','Supprimer','trash','g-danger'):''}
+        ${r==='contacts'&&canDelete()?action('rgpd-export','Export RGPD','download')+action('rgpd-anon','Anonymiser','shield'):''}
         ${contract(r)?action('print','Document','print'):''}
         ${canWrite()?action('edit','Modifier','edit','g-push'):''}
-        ${r==='leases'?(canWrite()?action('visit','Visite','visit'):'')+action('exit','Caution et départ','shield'):''}
+        ${r==='leases'?(canWrite()?action('visit','Visite','visit')+action('remind','Relancer','alert')+action('renew','Renouveler','refresh'):'')+action('notice','Avis échéance','file')+action('timeline','Dossier 360°','dashboard')+action('exit','Caution et départ','shield'):''}
         ${r==='leases'&&canWrite()?action('collect','Encaisser','wallet','g-primary'):''}
-      </div>`,650)
+      </div>`,780)
     node.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>b.dataset.source==='visits'?openVisit(+b.dataset.id):b.dataset.source==='deposits'?openDeposit(+b.dataset.id):b.dataset.source==='payments'?showReceipt(+b.dataset.id):showRecord(b.dataset.source,+b.dataset.id))
     if(canWrite())node.querySelector('[data-action=edit]').onclick=()=>editRecord(r,id)
-    if(contract(r)) node.querySelector('[data-action=print]').onclick=()=>printContract(r,id)
+    if(r==='contacts'&&canDelete()){
+      node.querySelector('[data-action=rgpd-export]').onclick=()=>exportContactRgpd(id)
+      node.querySelector('[data-action=rgpd-anon]').onclick=()=>anonymizeContactRgpd(id,()=>closeModal())
+    }
+    if(contract(r)) node.querySelector('[data-action=print]').onclick=()=>window.printContract(r,id)
     if(r==='leases'){
-      if(canWrite())node.querySelector('[data-action=visit]').onclick=()=>editVisit(null,id)
+      if(canWrite()){
+        node.querySelector('[data-action=visit]').onclick=()=>editVisit(null,id)
+        node.querySelector('[data-action=remind]').onclick=()=>openReminderModal(id)
+        node.querySelector('[data-action=renew]').onclick=()=>renewLeaseModal(id)
+      }
+      node.querySelector('[data-action=notice]').onclick=()=>window.printRentNotice(id)
+      node.querySelector('[data-action=timeline]').onclick=()=>openLeaseTimeline(id)
       node.querySelector('[data-action=exit]').onclick=()=>openDeposit(id)
     }
     if(r==='leases'&&canWrite()) node.querySelector('[data-action=collect]').onclick=()=>collect(id)
@@ -199,23 +211,35 @@
     const options=f.source?state[f.source].filter(x=>!f.role||x.role===f.role)
         .map(x=>[x.id,x.name+' · '+(x.phone||x.city)]):f.options?.map(s=>[s,s])
     if(options) return `<select ${attrs}><option value="">${options.length?'Sélectionner…':'Aucune fiche disponible'}</option>
-      ${options.map(([k,t])=>`<option value="${esc(String(k))}" ${k===v?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      ${options.map(([k,t])=>`<option value="${esc(String(k))}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>
       ${!options.length&&!f.optional?`<small>À créer au préalable · ${f.role||schemas[f.source].title}</small>`:''}`
+    if(f.type==='geo') {
+      const regions = window.ciGeo?.regions || {}
+      const regionsList = Object.keys(regions)
+      return `<div class="g-geo">
+        <select name="region" data-region="${f.key}"><option value="">Région…</option>
+          ${regionsList.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
+        </select>
+        <select name="town" data-town="${f.key}" disabled><option value="">Ville…</option></select>
+        <select name="commune" data-commune="${f.key}" disabled><option value="">Commune…</option></select>
+        <input type="hidden" name="${f.key}" value="${initial}">
+      </div>`
+    }
     if(f.type==='textarea') return `<textarea ${attrs} rows="3">${initial}</textarea>`
     const bounds=f.type==='number'?`min="${f.min}" step="${f.step}" ${f.max?'max="'+f.max+'"':''}`:''
     return `<input type="${f.type}" ${attrs} value="${initial}" ${bounds}>`
   }
-  function editRecord(r,id=null) {
+  function editRecord(r,id=null,defaults={}) {
     if(!canWrite())return id?showRecord(r,id):undefined
     const {fields,title}=schemas[r]
     const tarifs=state.agency[0].tarifs
-    const initial=id?find(r,id):{start:today(),status:'Disponible',...tarifsFiche(r,tarifs)}
+    const initial=id?find(r,id):{...tarifsFiche(r,tarifs),...defaults,start:defaults.start||today(),status:defaults.status||'Disponible'}
     if(!initial) return toast('Fiche introuvable','error')
     const node=modal((id?'Modifier':'Ajouter')+' · '+title,`
       <form class="g-form">
         ${fields.map(f=>`<label class="${f.type==='textarea'?'g-wide':''}">${f.label}${f.optional?'':' *'}${control(f,initial[f.key])}</label>`).join('')}
         ${r==='lots'?'<p class="g-hint">Pour une vente, indiquez le client, un prix positif et la référence foncière.</p>':''}
-        ${r==='leases'?'<p class="g-hint">Vérifiez les montants proposés avant signature. Pour l’habitation, le dépôt et l’avance sont limités chacun à deux mois de loyer. L’avance prévue au bail doit être encaissée séparément pour générer un reçu. Le modèle imprimable est réservé à l’habitation.</p>':''}
+        ${r==='leases'?'<p class="g-hint">Vérifiez les montants proposés avant signature. Pour l’habitation, le dépôt et l’avance sont limités chacun à deux mois de loyer. Pour les locaux commerciaux, le modèle de bail professionnel OHADA (AUDCG) est généré automatiquement.</p>':''}
         <div class="g-error" role="alert"></div>
         <div class="g-actions">${action('cancel','Annuler')}<button type="submit" class="g-btn g-primary g-push">Enregistrer</button></div>
       </form>`,620)

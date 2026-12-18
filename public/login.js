@@ -1,9 +1,11 @@
 let sessionUser=null,sessionStream=null,selfUpdate=false,signingOut=false
 const canWrite=()=>!!sessionUser&&!['viewer'].includes(sessionUser.role)
 const canDelete=()=>['superadmin','manager'].includes(sessionUser?.role)
+const canFinance=()=>['superadmin','manager','comptable'].includes(sessionUser?.role)
+const canAccounting=()=>['superadmin','manager','comptable'].includes(sessionUser?.role)
 const isAdmin=()=>sessionUser?.role==='superadmin'
 const roleTitle=()=>({superadmin:'Super Admin',agent:'Agent immobilier',manager:'Responsable',viewer:'Lecteur',comptable:'Comptable',caisse:'Caisse',juriste:'Juriste',foncier:'Foncier',inspecteur:'Inspecteur'})[sessionUser?.role]
-const allows=k=>platformRoutes.includes(k)?isAdmin():['audit','conformite','finance'].includes(k)?canDelete():true
+const allows=k=>platformRoutes.includes(k)?isAdmin():k==='finance'?canFinance():k==='accounting'?canAccounting():['audit','conformite','backup'].includes(k)?canDelete():true
 function endSession(){
  sessionStream?.close()
  if(signingOut||!sessionUser)return
@@ -60,7 +62,8 @@ function loginPage(demo){
  <button type="submit" class="btn primary loginSubmit">Se connecter ${icon('arrow',20)}</button>
  ${demo?`<div class="loginOr">Explorer la démo</div><div class="demoTypes"><button type="button" id="demoAgency" class="btn">${icon('building',18)} Agence</button><button type="button" id="demoButton" class="btn">${icon('admin',18)} Super Admin</button></div>`:''}
  </form>
- <div class="loginFoot">${icon('shield',16)} Accès réservé aux utilisateurs autorisés</div></section>
+ <div class="loginFoot">${icon('shield',16)} Accès réservé aux utilisateurs autorisés</div>
+ <div class="loginLegal"><a href="/tarifs_saas.html">Tarifs</a> · <a href="/inscription.html">Essai gratuit</a> · <a href="/cgu.html">CGU</a> · <a href="/politique_confidentialite.html">Confidentialité</a> · <a href="/mentions_legales.html">Mentions</a> · <a href="/contact.html">Contact</a></div></section>
  <div class="loginArt"><img src="/abidjan.webp" alt="Illustration d’une résidence face à la lagune à Abidjan" fetchpriority="high"><span>${icon('pin',17)} Abidjan, Côte d’Ivoire</span></div>`
  const form=el('signIn')
  for(const btn of form.querySelectorAll('.reveal')){
@@ -97,7 +100,8 @@ async function boot(){
  const {user,demo}=await api('auth/me')
  if(user)await openApp(user)
  else loginPage(demo)
- }catch{
+ }catch(err){
+ console.error('Boot error:',err)
  el('login').innerHTML='<div class="stack loginRetry">Impossible de charger votre espace.<button class="btn" onclick="location.reload()">Réessayer</button></div>'
  }
 }

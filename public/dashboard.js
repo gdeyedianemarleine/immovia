@@ -41,7 +41,14 @@ function dashboard(){
  const arc=`<circle cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="14" pathLength="100" stroke-dasharray="${size===100?100:size-Math.min(.6,size*.1)} 100" stroke-dashoffset="-${angle}" transform="rotate(-90 60 60)"><title>${label} · ${n}</title></circle>`
  angle+=size;return arc
  }).join('')
- el('content').innerHTML=`<section class="kpis">
+ el('content').innerHTML=`<div class="lp-quick-actions">
+ ${canWrite()?`<button type="button" class="lp-quick-btn" onclick="collect()"><i>${icon('wallet',16)}</i>Encaisser un loyer</button><button type="button" class="lp-quick-btn" onclick="openClientWizard()"><i>${icon('users',16)}</i>Nouveau client (6 étapes)</button><button type="button" class="lp-quick-btn" onclick="openIdScannerModal()"><i>${icon('camera',16)}</i>Scanner CNI (Mobile)</button>`:''}
+ <button type="button" class="lp-quick-btn" onclick="go('recovery')"><i>${icon('alert',16)}</i>Recouvrement & FIFO</button>
+ <button type="button" class="lp-quick-btn" onclick="go('cashbox')"><i>${icon('cash',16)}</i>Caisse du jour</button>
+ <button type="button" class="lp-quick-btn" onclick="go('maintenance')"><i>${icon('tools',16)}</i>Maintenance</button>
+ <button type="button" class="lp-quick-btn" onclick="go('logis-ai')"><i>${icon('spark',16)}</i>LOGIS AI & Simulateurs</button>
+ </div>
+ <section class="kpis">
  ${tile('wallet','Loyers encaissés',sum(paid),'Sur '+money(due)+' attendus','payments')}
  ${tile('clock','Reste à encaisser',sum(balance),(rows.length-full)+' à solder · '+late+' en retard','dues')}
  ${tile('building','Biens immobiliers',count,occupied+' occupés · '+(count-occupied)+' disponibles','properties')}
@@ -66,12 +73,14 @@ function dashboard(){
 function drawGraph(){
  const box=el('chart')
  if(!box)return
+ const W=box.clientWidth,H=box.clientHeight-32
+ if(W<=73||H<=20)return
  const data=Array.from({length:range},(_,i)=>{const m=shiftMonth(month,i-range+1);return {m,...totals(m)}})
  const raw=Math.max(1000,...data.map(d=>d.due))/4
  const base=10**Math.floor(Math.log10(raw))
  const step=Math.ceil(raw/base*2)/2*base
- const W=box.clientWidth,H=box.clientHeight-32
- const x=i=>49+i*(W-73)/(range-1),y=n=>H-(H-8)*n/(step*4)
+ const slot=Math.max(0,(W-73)/(range-1)),rectH=Math.max(0,H+20)
+ const x=i=>49+i*slot,y=n=>H-(H-8)*n/(step*4)
  const line=key=>data.map((d,i)=>{
  if(!i)return 'M'+x(i)+' '+y(d[key])
  const mid=(x(i-1)+x(i))/2
@@ -85,7 +94,7 @@ function drawGraph(){
  <path d="${line('paid')}" stroke="#04aa78" fill="none" stroke-width="3"/>
  ${data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.paid)}" r="4.5" stroke="white" fill="#04aa78" stroke-width="2"/>
  ${W<335&&range===12&&i%3!==2||range>6&&W>=335&&W<540&&i%2===0?'':`<text text-anchor="middle" x="${x(i)}" y="${H+26}">${cap(displayDate(d.m+'-01',{month:'short'}))}</text>`}
- <rect x="${x(i)-(W-73)/(range-1)/2}" width="${(W-73)/(range-1)}" height="${H+20}" fill="transparent" data-index="${i}"/>`).join('')}</svg><div class="tip" hidden></div>`
+ <rect x="${Math.max(0,x(i)-slot/2)}" width="${slot}" height="${rectH}" fill="transparent" data-index="${i}"/>`).join('')}</svg><div class="tip" hidden></div>`
  const tip=box.lastElementChild
  box.onpointermove=e=>{
  const i=e.target.dataset.index

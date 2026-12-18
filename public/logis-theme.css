@@ -1,0 +1,896 @@
+/* ==========================================================================
+   LOGIS PRO AFRICA — Design System V3.0 (Desktop, Mobile PWA & Mode Sombre)
+   Palette : Vert forêt #064E3B · Émeraude #10B981 · Bleu nuit #0F172A · Or #D4AF37
+   ========================================================================== */
+
+:root {
+  --logis-primary: #064E3B;
+  --logis-primary-deep: #04382A;
+  --logis-emerald: #10B981;
+  --logis-emerald-soft: #D1FAE5;
+  --logis-navy: #0F172A;
+  --logis-gold: #D4AF37;
+  --logis-bg: #F8FAFC;
+  --logis-surface: #FFFFFF;
+  --logis-surface-alt: #F1F5F9;
+  --logis-border: #E2E8F0;
+  --logis-ink: #0F172A;
+  --logis-muted: #64748B;
+  --logis-danger: #EF4444;
+  --logis-warning: #F59E0B;
+  --logis-info: #2563EB;
+  --green: #064E3B;
+  --ink: #0F172A;
+  --muted: #64748B;
+  --line: #E2E8F0;
+  --side: 256px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --font-display: 'Plus Jakarta Sans', Open, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', Open, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+body {
+  background: var(--logis-bg);
+  color: var(--logis-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4, .brand, .kpi strong {
+  font-family: var(--font-display);
+}
+
+/* ==========================================================================
+   Sidebar Vert Forêt Rétractable (Desktop)
+   ========================================================================== */
+#side {
+  background: linear-gradient(180deg, var(--logis-primary) 0%, var(--logis-primary-deep) 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  width: var(--side);
+  padding: 0 14px;
+  transition: width 0.22s ease, transform 0.25s ease;
+}
+
+#side .brand {
+  color: #FFFFFF;
+  min-height: 74px;
+  padding: 0 8px;
+  gap: 10px;
+  letter-spacing: -0.6px;
+}
+
+#side .brand span {
+  color: var(--logis-emerald);
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 9.5px;
+  letter-spacing: 2.6px;
+  color: var(--logis-gold);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+#side .agency {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  margin: 4px 0 16px;
+  padding: 10px;
+}
+
+#side .agency:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+#side .agency b {
+  background: rgba(16, 185, 129, 0.22);
+  color: #A7F3D0;
+}
+
+#side .agency small,
+#side .agency > svg {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+#side nav h4 {
+  color: rgba(212, 175, 55, 0.85);
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  margin: 18px 10px 6px;
+}
+
+#side .navItem {
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 500;
+  gap: 12px;
+  position: relative;
+}
+
+#side .navItem:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+#side .navItem.selected {
+  background: rgba(16, 185, 129, 0.22);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--logis-emerald);
+}
+
+#side .navItem.selected svg {
+  color: var(--logis-emerald);
+}
+
+#side .sideFoot {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 10px 0 14px;
+}
+
+#side .nav-badge {
+  margin-left: auto;
+  background: var(--logis-gold);
+  color: var(--logis-navy);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+#side .nav-badge.danger {
+  background: var(--logis-danger);
+  color: #FFFFFF;
+}
+
+/* Mode Sidebar Rétractée (Desktop >= 1081px) */
+@media (min-width: 1081px) {
+  body.side-collapsed {
+    --side: 76px;
+  }
+  body.side-collapsed #side {
+    padding: 0 10px;
+  }
+  body.side-collapsed #side .brand-meta,
+  body.side-collapsed #side .agency span,
+  body.side-collapsed #side .agency > svg,
+  body.side-collapsed #side nav h4,
+  body.side-collapsed #side .nav-label,
+  body.side-collapsed #side .nav-badge {
+    display: none;
+  }
+  body.side-collapsed #side .brand,
+  body.side-collapsed #side .agency,
+  body.side-collapsed #side .navItem {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  body.side-collapsed #side .brand img {
+    margin: 0;
+  }
+}
+
+main {
+  transition: margin-left 0.22s ease;
+}
+
+/* ==========================================================================
+   Barre supérieure (#top) & Boutons utilitaires
+   ========================================================================== */
+#top {
+  background: var(--logis-surface);
+  border-bottom: 1px solid var(--logis-border);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 70px;
+}
+
+.side-toggle {
+  display: inline-flex;
+}
+
+@media (max-width: 1080px) {
+  .side-toggle {
+    display: none;
+  }
+}
+
+.theme-toggle {
+  border: 1px solid var(--logis-border);
+  background: var(--logis-surface-alt);
+  color: var(--logis-ink);
+  border-radius: 10px;
+  height: 36px;
+  width: 36px;
+}
+
+.theme-toggle:hover {
+  border-color: var(--logis-emerald);
+  color: var(--logis-primary);
+}
+
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+  white-space: nowrap;
+}
+
+.net-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--logis-emerald);
+}
+
+.net-pill.offline {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #FDE68A;
+}
+
+.net-pill.offline i {
+  background: var(--logis-warning);
+}
+
+@media (max-width: 860px) {
+  .net-pill {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Cartes, KPIs, Boutons & Badges d'état LOGIS PRO
+   ========================================================================== */
+.panel {
+  background: var(--logis-surface);
+  border: 1px solid var(--logis-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn {
+  border-radius: 10px;
+  border-color: var(--logis-border);
+  background: var(--logis-surface);
+  color: var(--logis-ink);
+  min-height: 40px;
+}
+
+.btn:hover {
+  background: var(--logis-surface-alt);
+  color: var(--logis-primary);
+  border-color: #CBD5E1;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--logis-primary) 0%, #0B6B50 100%);
+  border-color: var(--logis-primary);
+  color: #FFFFFF;
+}
+
+.btn.primary:hover {
+  background: linear-gradient(135deg, #04382A 0%, var(--logis-primary) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(6, 78, 59, 0.24);
+}
+
+.btn.gold {
+  background: linear-gradient(135deg, #D4AF37 0%, #B8901F 100%);
+  border-color: #B8901F;
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.btn.danger {
+  background: var(--logis-danger);
+  border-color: var(--logis-danger);
+  color: #FFFFFF;
+}
+
+.kpi:first-child {
+  background: linear-gradient(135deg, var(--logis-primary) 0%, #0A6A50 60%, #10B981 100%);
+}
+
+/* Badges d'état uniformisés */
+.lp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lp-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lp-pill.paid, .lp-pill.done, .lp-pill.ok {
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.lp-pill.partial, .lp-pill.warn, .lp-pill.progress {
+  background: #FFFBEB;
+  color: #B45309;
+}
+
+.lp-pill.unpaid, .lp-pill.urgent, .lp-pill.danger {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.lp-pill.info, .lp-pill.open {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.lp-pill.archived, .lp-pill.closed, .lp-pill.muted {
+  background: #F1F5F9;
+  color: #475569;
+}
+
+/* ==========================================================================
+   Modules LOGIS PRO (Grilles, Cartes, Onglets, Simulateurs, IA)
+   ========================================================================== */
+.lp-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 960px) {
+  .lp-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lp-kpi {
+  background: var(--logis-surface);
+  border: 1px solid var(--logis-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lp-kpi.accent {
+  background: linear-gradient(135deg, var(--logis-primary) 0%, #0C6B52 100%);
+  border: none;
+  color: #FFFFFF;
+}
+
+.lp-kpi.accent small,
+.lp-kpi.accent span {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.lp-kpi span {
+  font-size: 12.5px;
+  color: var(--logis-muted);
+  font-weight: 600;
+}
+
+.lp-kpi strong {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  font-family: var(--font-display);
+}
+
+.lp-kpi small {
+  font-size: 12px;
+  color: var(--logis-muted);
+}
+
+.lp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp-tab {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--logis-border);
+  background: var(--logis-surface);
+  color: var(--logis-muted);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+}
+
+.lp-tab.active {
+  background: var(--logis-primary);
+  border-color: var(--logis-primary);
+  color: #FFFFFF;
+}
+
+.lp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.lp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .lp-grid-2, .lp-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lp-card {
+  background: var(--logis-surface);
+  border: 1px solid var(--logis-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.lp-card h3 {
+  font-size: 15.5px;
+  margin-bottom: 6px;
+}
+
+.lp-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.lp-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--logis-surface);
+  border: 1px solid var(--logis-border);
+  color: var(--logis-ink);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  box-shadow: var(--shadow-sm);
+}
+
+.lp-quick-btn:hover {
+  border-color: var(--logis-emerald);
+  color: var(--logis-primary);
+  transform: translateY(-1px);
+}
+
+.lp-quick-btn i {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--logis-emerald-soft);
+  color: var(--logis-primary);
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Tableaux propres */
+.lp-table-wrap {
+  overflow-x: auto;
+}
+
+.lp-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13.5px;
+}
+
+.lp-table th {
+  padding: 12px 14px;
+  background: var(--logis-surface-alt);
+  color: var(--logis-muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--logis-border);
+}
+
+.lp-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--logis-border);
+  vertical-align: middle;
+}
+
+.lp-table tbody tr:hover {
+  background: rgba(16, 185, 129, 0.04);
+}
+
+/* AI Assistant */
+.ai-hero {
+  background: linear-gradient(135deg, var(--logis-navy) 0%, var(--logis-primary) 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.ai-hero h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.ai-hero p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13.5px;
+}
+
+.ai-prompt-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ai-prompt-bar input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-height: 44px;
+}
+
+.ai-prompt-bar input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ai-chip {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ai-chip:hover {
+  background: rgba(16, 185, 129, 0.35);
+  color: #FFFFFF;
+}
+
+.ai-answer {
+  margin-top: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.ai-agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.ai-agent-card {
+  background: var(--logis-surface);
+  border: 1px solid var(--logis-border);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+}
+
+.ai-agent-card:hover {
+  border-color: var(--logis-emerald);
+  box-shadow: var(--shadow-md);
+}
+
+.ai-agent-card strong {
+  color: var(--logis-ink);
+  font-size: 13.5px;
+}
+
+.ai-agent-card small {
+  color: var(--logis-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lp-bar-track {
+  height: 9px;
+  background: var(--logis-surface-alt);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.lp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--logis-primary), var(--logis-emerald));
+  border-radius: 99px;
+}
+
+.lp-sim-result {
+  background: var(--logis-surface-alt);
+  border: 1px solid var(--logis-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lp-sim-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+.lp-sim-row.total {
+  border-top: 1px dashed var(--logis-border);
+  padding-top: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--logis-primary);
+}
+
+/* ==========================================================================
+   Navigation Mobile Inférieure PWA (<= 1080px)
+   ========================================================================== */
+#bottomNav {
+  display: none;
+}
+
+body.locked #bottomNav {
+  display: none !important;
+}
+
+@media (max-width: 1080px) {
+  #bottomNav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    background: var(--logis-surface);
+    border-top: 1px solid var(--logis-border);
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  #bottomNav button {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 50px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--logis-muted);
+    border-radius: 10px;
+    padding: 6px 2px;
+  }
+  #bottomNav button.active {
+    color: var(--logis-primary);
+    background: rgba(16, 185, 129, 0.12);
+  }
+  #bottomNav button.active svg {
+    color: var(--logis-emerald);
+  }
+  #workspace {
+    padding-bottom: 92px;
+  }
+  #toasts {
+    bottom: 78px;
+  }
+}
+
+/* ==========================================================================
+   Mode Sombre Complet ([data-theme="dark"])
+   ========================================================================== */
+[data-theme="dark"] {
+  --logis-bg: #0B1120;
+  --logis-surface: #111C2E;
+  --logis-surface-alt: #18253A;
+  --logis-border: #24344D;
+  --logis-ink: #F1F5F9;
+  --logis-muted: #94A3B8;
+  --ink: #F1F5F9;
+  --muted: #94A3B8;
+  --line: #24344D;
+  --green: #10B981;
+}
+
+[data-theme="dark"] body {
+  background: var(--logis-bg);
+  color: var(--logis-ink);
+}
+
+[data-theme="dark"] #top,
+[data-theme="dark"] .panel,
+[data-theme="dark"] .lp-card,
+[data-theme="dark"] .lp-kpi,
+[data-theme="dark"] .lp-quick-btn,
+[data-theme="dark"] .ai-agent-card,
+[data-theme="dark"] dialog,
+[data-theme="dark"] .modal-content {
+  background: var(--logis-surface);
+  border-color: var(--logis-border);
+  color: var(--logis-ink);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .searchBar,
+[data-theme="dark"] kbd {
+  background: var(--logis-surface-alt);
+  border-color: var(--logis-border);
+  color: var(--logis-ink);
+}
+
+[data-theme="dark"] .btn {
+  background: var(--logis-surface-alt);
+  border-color: var(--logis-border);
+  color: var(--logis-ink);
+}
+
+[data-theme="dark"] .btn:hover {
+  background: #21324D;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .recent th,
+[data-theme="dark"] .lp-table th {
+  background: var(--logis-surface-alt);
+  color: var(--logis-muted);
+}
+
+[data-theme="dark"] .recent td,
+[data-theme="dark"] .recent th,
+[data-theme="dark"] .lp-table td {
+  border-color: var(--logis-border);
+  color: var(--logis-ink);
+}
+
+[data-theme="dark"] .recent tbody tr:hover {
+  background: rgba(16, 185, 129, 0.08);
+}
+
+[data-theme="dark"] .icon-btn {
+  color: var(--logis-muted);
+}
+
+[data-theme="dark"] .icon-btn:hover {
+  background: var(--logis-surface-alt);
+  color: var(--logis-emerald);
+}
+
+[data-theme="dark"] #bottomNav {
+  background: #0F172A;
+  border-top-color: var(--logis-border);
+}
+
+[data-theme="dark"] #bottomNav button.active {
+  color: var(--logis-emerald);
+}
+
+[data-theme="dark"] .lp-sim-row.total {
+  color: var(--logis-emerald);
+}
+
+[data-theme="dark"] .lp-pill.paid, [data-theme="dark"] .lp-pill.done, [data-theme="dark"] .lp-pill.ok {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+}
+
+[data-theme="dark"] .lp-pill.partial, [data-theme="dark"] .lp-pill.warn, [data-theme="dark"] .lp-pill.progress {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FBBF24;
+}
+
+[data-theme="dark"] .lp-pill.unpaid, [data-theme="dark"] .lp-pill.urgent, [data-theme="dark"] .lp-pill.danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #F87171;
+}
+
+[data-theme="dark"] .lp-pill.info, [data-theme="dark"] .lp-pill.open {
+  background: rgba(37, 99, 235, 0.2);
+  color: #60A5FA;
+}
+
+[data-theme="dark"] .lp-pill.archived, [data-theme="dark"] .lp-pill.closed, [data-theme="dark"] .lp-pill.muted {
+  background: rgba(148, 163, 184, 0.15);
+  color: #CBD5E1;
+}
+
+/* ==========================================================================
+   Page de Connexion modernisée LOGIS PRO
+   ========================================================================== */
+#login {
+  background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+}
+
+[data-theme="dark"] #login {
+  background: linear-gradient(135deg, #0B1120 0%, #0F172A 100%);
+}
+
+[data-theme="dark"] #signIn h1,
+[data-theme="dark"] .loginTop .brand,
+[data-theme="dark"] .loginField label {
+  color: #F8FAFC;
+}
+
+.loginSubmit {
+  background: linear-gradient(135deg, var(--logis-primary) 0%, #0A6A50 100%);
+  border-color: var(--logis-primary);
+}
+
+.loginSubmit:hover {
+  background: linear-gradient(135deg, #04382A 0%, var(--logis-primary) 100%);
+}
+
+@media print {
+  #bottomNav, .lp-quick-actions, .theme-toggle, .side-toggle, .net-pill {
+    display: none !important;
+  }
+}

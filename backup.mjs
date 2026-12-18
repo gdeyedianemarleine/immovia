@@ -7,8 +7,9 @@ export const ENCRYPTED_BACKUP_FORMAT = 'immovia-encrypted-backup-v1'
 export const DEFAULT_KINDS = [
   'contacts', 'properties', 'leases', 'mandates',
   'developments', 'lots', 'payments', 'agency',
-  'reconciliations', 'payouts', 'visits', 'inspections',
-  'quotes', 'deposits', 'settlements', 'returns'
+  'reconciliations', 'payouts', 'expenses', 'visits', 'inspections',
+  'quotes', 'deposits', 'settlements', 'returns',
+  'tickets', 'cashboxes', 'recoveries', 'prospects'
 ]
 
 const SCRYPT_OPTS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }
@@ -326,21 +327,41 @@ function formatBackupKey(date, type = 'full', increment = null) {
   return `${d}/${type}${suffix}.json`
 }
 
-async function uploadToBlob(agencyId, backupData, passphrase) {
-  const { blob } = await import('@vercel/blob')
+function requireBlobToken() {
+  check(
+    Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    'Stockage cloud Vercel Blob non configuré pour les sauvegardes distantes.',
+    503
+  )
+}
+
+function stripBucketPrefix(bucket, keyOrPathname) {
+  const prefix = `${bucket}/`
+  return keyOrPathname.startsWith(prefix) ? keyOrPathname.slice(prefix.length) : keyOrPathname
+}
+
+async function uploadToBlob(agencyId, backupData) {
+  requireBlobToken()
+  const { put } = await import('@vercel/blob')
   const bucket = getBlobBucket(agencyId)
   const key = formatBackupKey(new Date(), backupData.format === ENCRYPTED_BACKUP_FORMAT ? 'encrypted' : 'full')
-  const payload = passphrase ? JSON.stringify(backupData) : JSON.stringify(backupData)
-  await blob.uploadBlob(bucket, key, payload, { contentType: 'application/json' })
-  return { bucket, key, url: `https://blob.vercel-storage.com/${key}` }
+  const uploaded = await put(`${bucket}/${key}`, JSON.stringify(backupData), {
+    access: 'private',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json'
+  })
+  return { bucket, key, pathname: uploaded.pathname, url: uploaded.url }
 }
 
 async function downloadFromBlob(agencyId, key) {
-  const { blob } = await import('@vercel/blob')
+  requireBlobToken()
+  const { get } = await import('@vercel/blob')
   const bucket = getBlobBucket(agencyId)
-  const res = await blob.get(bucket, key)
-  if (!res) return null
-  return JSON.parse(res)
+  const cleanKey = stripBucketPrefix(bucket, String(key || '').trim())
+  const saved = await get(`${bucket}/${cleanKey}`, { access: 'private', useCache: false })
+  if (!saved || !saved.stream) return null
+  return JSON.parse(await new Response(saved.stream).text())
 }
 
 /**
@@ -563,41 +584,68 @@ export function createBackupService(db, optsOrStore = {}, maybeAgencyId) {
   }
 
   async function listBackups() {
-    const { blob } = await import('@vercel/blob')
     const bucket = getBlobBucket(agencyId)
-    const files = await blob.list(bucket)
-    const backups = files.map(f => ({
-      key: f.key,
-      size: f.size,
-      contentType: f.contentType,
-      uploadedAt: f.uploadedAt,
-      url: `https://blob.vercel-storage.com/${bucket}/${f.key}`
-    }))
-    return { agencyId, bucket, backups, total: backups.length }
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return { agencyId, bucket, configured: false, backups: [], total: 0 }
+    }
+    const { list } = await import('@vercel/blob')
+    const result = await list({ prefix: `${bucket}/` })
+    const backups = (result?.blobs || [])
+      .map(b => ({
+        key: b.pathname.replace(`${bucket}/`, ''),
+        pathname: b.pathname,
+        size: b.size,
+        uploadedAt: b.uploadedAt,
+        url: b.url
+      }))
+      .sort((a, b) => new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime())
+    return { agencyId, bucket, configured: true, backups, total: backups.length }
   }
 
-  async function restoreBackup(date, { passphrase, mode = 'replace' } = {}) {
-    const targetDate = new Date(date).toISOString().split('T')[0]
-    const { blob } = await import('@vercel/blob')
+  async function restoreBackup(keyOrDate, { passphrase, mode = 'replace' } = {}) {
+    requireBlobToken()
+    const raw = String(keyOrDate || '').trim()
+    check(raw.length > 0, 'Clé ou date de sauvegarde requise.', 400)
     const bucket = getBlobBucket(agencyId)
-    const files = await blob.list(bucket)
-    const backupKey = files.find(f => f.key.startsWith(targetDate))
-    if (!backupKey) {
-      fail(`Sauvegarde non trouvée pour la date ${targetDate}`, 404)
+    const cleanKey = stripBucketPrefix(bucket, raw)
+    let targetDate = null
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+      targetDate = raw.slice(0, 10)
+    } else {
+      const parsedDate = new Date(raw)
+      if (!Number.isNaN(parsedDate.getTime())) {
+        targetDate = parsedDate.toISOString().slice(0, 10)
+      }
     }
-    const backupData = await blob.get(bucket, backupKey.key)
-    if (!backupData) {
+
+    const { list, get } = await import('@vercel/blob')
+    const result = await list({ prefix: `${bucket}/` })
+    const found = (result?.blobs || []).find(b => {
+      const key = b.pathname.replace(`${bucket}/`, '')
+      if (key === cleanKey || b.pathname === raw) return true
+      if (targetDate && key.startsWith(targetDate)) return true
+      return false
+    })
+    if (!found) {
+      fail(`Sauvegarde non trouvée pour ${targetDate || cleanKey}`, 404)
+    }
+    const saved = await get(found.pathname, { access: 'private', useCache: false })
+    if (!saved || !saved.stream) {
       fail('Échec de la lecture de la sauvegarde', 500)
     }
-    const parsed = JSON.parse(backupData)
+    const parsed = JSON.parse(await new Response(saved.stream).text())
     return restoreSnapshot(parsed, { mode, passphrase, actor: 'Système' })
   }
 
   async function deleteBackup(backupKey) {
-    const { blob } = await import('@vercel/blob')
+    requireBlobToken()
+    const raw = String(backupKey || '').trim()
+    check(raw.length > 0, 'Clé de sauvegarde requise.', 400)
     const bucket = getBlobBucket(agencyId)
-    await blob.delete(bucket, backupKey)
-    return { ok: true, agencyId, deletedKey: backupKey }
+    const cleanKey = stripBucketPrefix(bucket, raw)
+    const { del } = await import('@vercel/blob')
+    await del(`${bucket}/${cleanKey}`)
+    return { ok: true, agencyId, deletedKey: cleanKey }
   }
 
   async function scheduleBackup({ frequency = 'daily', time = '02:00', type = 'full' } = {}) {

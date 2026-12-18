@@ -16,9 +16,9 @@
     host.innerHTML = `<section class="vi-layout">
       <div class="panel vi-calendar">
         <div class="vi-month">
-          <button type="button" class="icon-btn" id="viPrev" aria-label="Mois précédent">${icon('chevron')}</button>
+          <button type="button" class="icon-btn" id="viPrev" aria-label="Mois précédent">${icon('left')}</button>
           <h2>${fmtMonth(period)}</h2>
-          <button type="button" class="icon-btn" id="viNext" aria-label="Mois suivant">${icon('chevron')}</button>
+          <button type="button" class="icon-btn" id="viNext" aria-label="Mois suivant">${icon('right')}</button>
         </div>
         <div class="vi-grid" id="viGrid"></div>
         <div class="vi-nav"><button id="viToday">Aujourd’hui</button><button id="viAll">Tout le mois</button></div>

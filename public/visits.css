@@ -1,7 +1,6 @@
 .vi-layout{display:grid;grid-template-columns:minmax(285px,31%) 1fr;gap:var(--gap);align-items:start}
 .vi-calendar{padding:16px}
 .vi-month,.vi-nav,.vi-actions,.vi-filters{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-#viPrev svg{transform:rotate(180deg)}
 .vi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 1px;text-align:center;margin:15px 0}
 .vi-grid small{margin:5px auto}
 .vi-grid button{position:relative;height:37px;border-radius:9px;font-size:13px}

@@ -179,27 +179,15 @@ Ce document liste toutes les vérifications et configurations nécessaires avant
 
 ### 1. Tests automatisés
 
-- [ ] **Écrire les tests unitaires**
-  ```bash
-  # Structure recommandée
-  test/
-    auth.test.mjs
-    server.test.mjs
-    finance.test.mjs
-  ```
+- [x] **Tests unitaires et d'intégration implémentés (`npm test`)**
+  - ✅ `auth.test.mjs`, `finance.test.mjs`, `accountancy.test.mjs`, `backup.test.mjs`, `server.test.mjs`, `integration.test.mjs` (121 tests passants)
 
-- [ ] **Tests de sécurité**
-  - Injection SQL (déjà protégé par SQLite)
-  - XSS (CSP configurée)
-  - CSRF (SameSite cookies)
-
-### 2. Validation des entrées
-
-- [ ] **Tests des validations**
-  - Emails invalides rejetés
-  - Dates futures rejetées
-  - Montants négatifs rejetés
-  - Rôles invalides rejetés
+- [x] **Tests de sécurité & validation**
+  - ✅ Injection SQL (requêtes préparées SQLite)
+  - ✅ XSS (CSP stricte en Edge & serveur local + échappement `esc()`)
+  - ✅ CSRF (cookies `SameSite=Strict`, contrôle `Origin` / `Sec-Fetch-Site`)
+  - ✅ Contrôle RBAC sur les 9 rôles et endpoints protégés (`/api/accounting`, `/api/backup/*`, `/api/rgpd/*`, `/api/admin/*`)
+  - ✅ Vérification Paystack, validation dates/montants/références dupliquées
 
 ---
 
@@ -250,19 +238,16 @@ Ce document liste toutes les vérifications et configurations nécessaires avant
 
 ## 📋 Conformité Juridique
 
-### 1. RGPD/Cnil (France) / Loi Informatique et Libertés (Côte d'Ivoire)
+### 1. RGPD/CNIL / Loi n° 2013-450 (Côte d'Ivoire · ARTCI)
 
-- [ ] **Politique de confidentialité**
-  - Créer une page politique.html
-  - Détailler : collecte, utilisation, conservation, droits
-
-- [ ] **Conditions Générales d'Utilisation**
-  - Créer une page cgv.html
-  - Durée d'abonnement, remboursements, résiliation
-
-- [ ] **Consentement utilisateurs**
-  - ✅ Formulaire d'inscription avec case à cocher
-  - ✅ Double authentification disponible
+- [x] **Politique de confidentialité** (`public/politique_confidentialite.html`)
+- [x] **Conditions Générales d'Utilisation & de Vente** (`public/cgu.html`)
+- [x] **Mentions légales & licences** (`public/mentions_legales.html`)
+- [x] **Portail commercial & essai** (`public/tarifs_saas.html`, `public/inscription.html`, `public/contact.html`)
+- [x] **Politique de rétention, portabilité & anonymisation** (`rgpd.mjs`, `public/rgpd.js`, `/api/rgpd/*`)
+  - Durées configurables (contacts 12-240 mois, journaux/comptabilité OHADA 36-240 mois, 120 mois par défaut)
+  - Export JSON portable et anonymisation sécurisée des contacts inactifs
+  - Double authentification TOTP disponible
 
 ### 2. Sécurité des données personnelles
 
@@ -362,9 +347,11 @@ Avant le lancement commercial :
 
 - [Guide Utilisateur](user_guide.md) - Pour les agences
 - [Manuel Technique](technical_manual.md) - Pour les développeurs
-- [Politique de Confidentialité](politique_confidentialite.html) - À créer
-- [CGU](cgu.html) - À créer
-- [Plan de Sauvegarde](backup_plan.md) - À créer
+- [Politique de Confidentialité](public/politique_confidentialite.html)
+- [CGU / CGV](public/cgu.html)
+- [Mentions Légales](public/mentions_legales.html)
+- [Tarifs SaaS](public/tarifs_saas.html)
+- [Plan de Sauvegarde](backup_plan.md)
 
 ---
 

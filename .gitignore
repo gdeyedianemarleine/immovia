@@ -1,5 +1,10 @@
 # Dependencies
 node_modules/
+mobile/node_modules/
+.claude/
+MEMORY.md
+find_curly.js
+nul
 
 # Test databases
 *.sqlite
@@ -11,6 +16,10 @@ node_modules/
 
 # Build output (generated)
 out/
+dist/
+*.keystore
+*.jks
+keystore.properties
 
 # Environment
 .env
@@ -24,8 +33,6 @@ Thumbs.db
 
 # Test coverage
 coverage/
-*.test.js
-*.test.mjs
 
 # Vercel local link (identifiants de déploiement locaux)
 .vercel/

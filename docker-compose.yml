@@ -1,0 +1,50 @@
+services:
+  logis-pro-africa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: logis-pro-africa:3.0
+    container_name: logis-pro-africa
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${PORT:-5173}:5173"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "5173"
+      DB_PATH: /data/agency.sqlite
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_CODE: ${ADMIN_CODE:-}
+      MFA_KEY: ${MFA_KEY:-}
+      VAULT_KEY: ${VAULT_KEY:-}
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+    volumes:
+      - logis_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5173/api/health').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>process.exit(j&&j.ok===true?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+volumes:
+  logis_data:
+    driver: local

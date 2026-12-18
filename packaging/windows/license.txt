@@ -1,0 +1,74 @@
+================================================================================
+                  LOGIS PRO AFRICA — CONTRAT DE LICENCE LOGICIEL
+                                  Version 3.0
+================================================================================
+
+VEUILLEZ LIRE ATTENTIVEMENT LES TERMES DU PRÉSENT CONTRAT DE LICENCE AVANT
+D'INSTALLER OU D'UTILISER LE LOGICIEL LOGIS PRO AFRICA.
+
+1. OBJET DE LA LICENCE
+----------------------
+Le présent contrat encadre l'installation et l'utilisation du logiciel
+LOGIS PRO AFRICA V3.0 (ci-après « le Logiciel »), solution professionnelle
+de gestion locative, immobilière, comptable et financière conçue pour les
+agences immobilières, administrateurs de biens et gestionnaires de patrimoine
+en Afrique.
+
+2. DROITS D'UTILISATION
+-----------------------
+Sous réserve du respect du présent contrat, l'Éditeur concède à l'Utilisateur
+un droit d'utilisation non exclusif et non transférable du Logiciel selon le
+mode choisi lors de l'installation :
+  - Installation Standard : poste de gestion complet avec runtime intégré.
+  - Mode Monoposte (Autonome) : exécution 100 % locale avec base de données
+    SQLite stockée sur le poste utilisateur, fonctionnant sans connexion
+    Internet permanente.
+  - Mode Connecté (Multi-postes / Agence) : utilisation en environnement
+    d'agence avec synchronisation, sauvegardes et accès multi-utilisateurs.
+
+3. PROPRIÉTÉ INTELLECTUELLE
+---------------------------
+Le Logiciel, son code source, son interface graphique, sa documentation, ses
+bases de modèles et ses marques demeurent la propriété exclusive de son
+Éditeur. Toute reproduction, décompilation, redistribution non autorisée ou
+revente du Logiciel sans accord écrit préalable est strictement interdite.
+
+4. DONNÉES UTILISATEUR, STOCKAGE LOCAL ET SAUVEGARDES
+-----------------------------------------------------
+Les données métiers saisies par l'Utilisateur (biens, baux, locataires,
+paiements, quittances, comptabilité) appartiennent exclusivement à
+l'Utilisateur.
+
+Conformément aux bonnes pratiques Windows, le Logiciel sépare strictement les
+fichiers programme (Program Files) des données utilisateur, qui sont stockées
+dans :
+  %LOCALAPPDATA%\LogisProAfrica\
+    - data\     (base de données SQLite)
+    - backups\  (sauvegardes automatiques et manuelles)
+    - logs\     (journaux techniques sans secrets)
+    - config\   (préférences locales)
+
+Lors d'une désinstallation, vos données utilisateur sont conservées par défaut
+afin d'éviter toute perte accidentelle.
+
+Il appartient à l'Utilisateur d'effectuer des sauvegardes externes régulières
+(disque externe, NAS ou stockage chiffré) pour garantir la continuité d'activité.
+
+5. LIMITATION DE RESPONSABILITÉ
+-------------------------------
+Le Logiciel est fourni avec le plus grand soin technique. L'Éditeur ne saurait
+être tenu responsable des dommages indirects, pertes de données liées à une
+défaillance matérielle, coupure électrique, absence de sauvegarde externe ou
+utilisation non conforme à la documentation.
+
+6. SUPPORT ET MISES À JOUR
+--------------------------
+Les conditions de maintenance, d'assistance technique et d'accès aux mises à
+jour majeures sont définies dans l'offre commerciale ou le contrat de service
+souscrit par l'Agence.
+
+En cliquant sur « J'accepte » ou en procédant à l'installation silencieuse
+(/VERYSILENT), vous reconnaissez avoir pris connaissance et accepté l'ensemble
+des dispositions du présent contrat.
+
+© LOGIS PRO AFRICA — Tous droits réservés.

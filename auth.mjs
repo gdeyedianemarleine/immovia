@@ -4,6 +4,7 @@ import { createHmac, createCipheriv, createDecipheriv, createHash, randomBytes, 
 import { promisify } from 'node:util'
 
 const derive=promisify(scrypt)
+const day=ms=>new Date(ms).toISOString().slice(0,10)
 const lifetime=8*60*60
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const random=n=>randomBytes(n).toString('base64url')
@@ -282,7 +283,7 @@ export async function createAuth({path,production,agencyName}) {
     log(actor,'Création du compte',id)
     return {user:publicUser(user(result.lastInsertRowid)),code}
   }
-  const platform=platformStore(db,{write,log,agency,production})
+  const platform=platformStore(db,{write,log,agency,production,day})
   // Only populate an untouched demo. No seed data in existing customer registries.
   if(!production && db.prepare('SELECT COUNT(*) n FROM agencies').get().n===1 &&
      db.prepare('SELECT COUNT(*) n FROM users').get().n===1 && !db.prepare('SELECT 1 FROM subscriptions').get()){
@@ -359,7 +360,7 @@ export async function createAuth({path,production,agencyName}) {
     }
     check(pathname.startsWith('/api/admin/'),'Ressource introuvable.',404)
     const actor=requireAdmin(req)
-    if(pathname==='/api/admin/dashboard'||pathname.startsWith('/api/admin/subscriptions/'))
+    if(pathname==='/api/admin/dashboard'||pathname==='/api/admin/saas-plans'||pathname.startsWith('/api/admin/subscriptions/')||/^\/api\/admin\/agencies\/[1-9]\d*\/unsuspend$/.test(pathname))
       return platform.route(pathname,method,actor,data)
     if (pathname==='/api/admin/overview' && method==='GET') return {
       users:db.prepare('SELECT * FROM users ORDER BY id').all().map(publicUser),

@@ -46,7 +46,7 @@ window.openDeposit=(id=null)=>{
  +card('tools','Devis de réparation',quote?money(quote.total)+' dont '+money(quote.tenantTotal)+' pour le locataire':!canWrite()?'Aucun devis enregistré':ready(exit)?'Chiffrer les travaux, même à zéro':'Valider le constat de sortie au préalable',ready(quote)?'Consulter':quote?'Reprendre':'Préparer','quote',ready(quote),!!quote)
  +card('receipt','Décompte de sortie',settlement?money(settlement.retained)+' retenus sur le dépôt':canWrite()?'Vérifier le dépôt et le devis validé':'Aucun décompte enregistré',settlement?'Imprimer':'Préparer','settle',!!settlement)
  +(due(d)?card('wallet',settlement.refund?'Restitution au locataire':'Complément du locataire',money(due(d))+(paid?' · '+paid.reference:''),paid?'Justificatif':'Confirmer','payment',!!paid):'')
- +`<div class="dpActions"><button class="btn" data-go="lease">Voir le bail</button>${canWrite()&&settlement&&lease.end>exit.date?`<button class="btn" data-go="end">Ajuster la fin du bail</button>`:''}${canWrite()?`<button class="btn primary" data-go="next">${step(d)===5?'Voir le décompte':'Étape suivante'} ${icon('arrow',16)}</button>`:''}</div><p class="dpError" role="alert"></p>`
+ +`<div class="dpActions"><button class="btn" data-go="lease">Voir le bail</button>${canWrite()&&settlement&&exit?.date&&lease.end>exit.date?`<button class="btn" data-go="end">Ajuster la fin du bail</button>`:''}${canWrite()?`<button class="btn primary" data-go="next">${step(d)===5?'Voir le décompte':'Étape suivante'} ${icon('arrow',16)}</button>`:''}</div><p class="dpError" role="alert"></p>`
  const box=modal('Dossier de départ',frame(d,content),680)
  const warning=s=>box.querySelector('.dpError').textContent=s
  const actions={
@@ -77,12 +77,14 @@ function edit(d,key){
  const dep=key==='deposits',set=key==='settlements',prev=dep?d.deposit:null
  const max=dep?d.lease.deposit:d.quote.tenantTotal
  const label=dep?'Dépôt de garantie':set?'Décompte de sortie':d.settlement.refund?'Restitution au locataire':'Complément encaissé'
+ const minDate=set?[d.deposit.date,d.quote.date].sort().at(-1):dep?'':d.settlement.date
+ const methodList=dep?['Espèces','Wave','Orange Money','Virement','Chèque','MTN Money','Moov Money','Aucun versement']:['Espèces','Wave','Orange Money','Virement','Chèque','MTN Money','Moov Money']
  const formHtml=`<form class="dpForm">
  ${dep?note('Montant prévu au bail · '+money(max)+'. Consignez le montant effectivement reçu, zéro compris.'):set?note('Dépôt versé · '+money(d.deposit.amount)+'<br>Part du locataire au devis · '+money(max)+'. Vérifiez les justificatifs et l’accord des parties. Excluez l’usure normale.'):note('Montant · '+money(due(d))+'. Confirmez uniquement après règlement intégral. Aucun transfert n’est déclenché.')}
  ${dep||set?`<label>${dep?'Montant réellement versé':'Frais de réparation approuvés'} (FCFA)<input required type="number" name="amount" min="0" max="${max}" step="1" value="${prev?.amount??(max===0?0:'')}"></label>`:''}
  ${set?'<div id="dpCalc"></div>':''}
- <label>Date ${dep?'de versement':set?'du décompte':'du règlement'}<input type="date" required name="date" max="${today()}" value="${prev?.date||today()}"></label>
- ${set?'':`<label>Mode de paiement<input required name="method" list="dpMethods" maxlength="80" value="${esc(prev?.method)}"><datalist id="dpMethods">${['Espèces','Wave','Orange Money','Virement','Chèque','MTN Money','Moov Money','Aucun versement'].map(v=>'<option>'+v+'</option>').join('')}</datalist></label>`}
+ <label>Date ${dep?'de versement':set?'du décompte':'du règlement'}<input type="date" required name="date" ${minDate?`min="${esc(minDate)}"`:''} max="${today()}" value="${prev?.date||today()}"></label>
+ ${set?'':`<label>Mode de paiement<input required name="method" list="dpMethods" maxlength="80" value="${esc(prev?.method)}"><datalist id="dpMethods">${methodList.map(v=>'<option>'+v+'</option>').join('')}</datalist></label>`}
  <label>${set?'Référence de l’accord écrit ou du justificatif':'Référence du versement ou justificatif'}<input name="reference" maxlength="160" required value="${esc(prev?.reference)}"></label>
  <label>Agent<input name="agent" readonly value="${esc(sessionUser.name)}"></label>
  ${set?'<label>Observations<textarea name="notes" maxlength="2000" placeholder="Détail des frais acceptés ou écartés…"></textarea></label>':''}
@@ -90,7 +92,7 @@ function edit(d,key){
  <p class="dpError" role="alert"></p>
  <div class="dpActions"><button class="btn" type="button">Retour</button><button class="btn primary">${dep?'Enregistrer':set?'Valider le décompte':'Confirmer le règlement'}</button></div></form>`
  const form=modal(label,frame(d,formHtml),640).querySelector('form')
- form.querySelector('button').onclick=()=>openDeposit(d.lease.id)
+ form.querySelector('[type=button]').onclick=()=>openDeposit(d.lease.id)
  if(set){
  const field=form.elements.amount
  field.oninput=()=>el('dpCalc').innerHTML=field.validity.valid?numbers(+field.value,d.deposit.amount):''
@@ -122,7 +124,7 @@ function statement(d){
  <p>Propriétaire · ${esc(owner.name)}<br>Locataire · ${esc(tenant.name)}</p>
  <h2>Devis n° ${quote.id} · ${money(quote.total)}</h2>
  <table><thead><tr><th>Travaux</th><th>Responsable</th><th>Coût</th></tr></thead><tbody>${quote.items.map(i=>`<tr><td>${esc(i.work)}</td><td>${esc(i.payer)}</td><td>${money(i.price*i.quantity)}</td></tr>`).join('')}</tbody></table>
- <p>Part locative au devis · ${money(quote.tenantTotal)}<br>Frais approuvés · ${money(s.amount)}<br>Justificatif · ${esc(s.reference)}<br>${esc(s.notes)}</p>
+ <p>Part locative au devis · ${money(quote.tenantTotal)}<br>Frais approuvés · ${money(s.amount)}<br>Justificatif · ${esc(s.reference)}${s.notes?'<br>'+esc(s.notes):''}</p>
  <h2>Dépôt versé · ${money(deposit.amount)}</h2><p>${fmtDate(deposit.date)} · ${esc(deposit.reference)}</p>
  <table><tbody>${[['Retenue sur le dépôt',s.retained],['Restitution au locataire',s.refund],['Complément du locataire',s.extra]].map(([k,v])=>`<tr><th>${k}</th><td>${money(v)}</td></tr>`).join('')}</tbody></table>
  <p>${t?`Règlement enregistré · ${money(t.amount)} · ${fmtDate(t.date)} · ${esc(t.method)}<br>Référence · ${esc(t.reference)} · ${esc(t.agent)}`:due(d)?'Solde en attente de règlement. Ce décompte ne prouve pas le versement.':'Aucun solde à régler.'}</p>

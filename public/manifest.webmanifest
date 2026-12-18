@@ -1,11 +1,11 @@
 {
-  "name": "ImmoVia · Gestion locative",
-  "short_name": "ImmoVia",
+  "name": "LOGIS PRO AFRICA · Gestion locative",
+  "short_name": "LOGIS PRO",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f8fa",
-  "theme_color": "#007d58",
+  "background_color": "#F8FAFC",
+  "theme_color": "#064E3B",
   "icons": [
     {
       "src": "/icon192.png",

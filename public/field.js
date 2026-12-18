@@ -5,7 +5,7 @@ function dossier(leaseId){
  const property=state.properties.find(p=>p.id===lease.propertyId)
  const contact=id=>state.contacts.find(c=>c.id===id)
  const item=(key,type)=>state[key]?.find(r=>r.leaseId===lease.id&&(!type||r.type===type))
- return {lease,property,tenant:contact(lease.tenantId),owner:contact(property.ownerId),agency:state.agency[0],
+ return {lease,property,tenant:contact(lease.tenantId),owner:property?contact(property.ownerId):null,agency:state.agency[0],
  entry:item('inspections','Entrée'),exit:item('inspections','Sortie'),quote:item('quotes'),deposit:item('deposits'),settlement:item('settlements')}
 }
 function printSheet(title,html){

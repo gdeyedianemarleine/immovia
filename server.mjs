@@ -1,34 +1,49 @@
 import {financeSchema,validateFinance} from './finance.mjs'
+import {expenseSchema,validateExpense,buildAccountingReport} from './accounting.mjs'
+import {logisSchema,logisNumericFields,logisDateFields,logisChoices,validateLogis} from './logis-domain.mjs'
+import {prospectsSchema,prospectChoices,prospectNumericFields,validateProspect} from './logis-engine.mjs'
+import {sanitizeScannerConfig,publicScannerConfig,extractIdentity,createScannerSessionManager} from './scanner-service.mjs'
+import {EDITIONS,DEFAULT_LICENSE,sanitizeEnterpriseConfig,publicEnterpriseConfig,verifyLicenseKey} from './licensing.mjs'
+import {sanitizeUpdaterConfig,checkGithubUpdates,downloadAndVerifyAsset,getCurrentAppVersion} from './updater-service.mjs'
 import {createConformite} from './conformite.mjs'
 import {validateTarifs} from './tarifs.mjs'
 import {verifyPaystack} from './paystack.mjs'
+import { DEFAULT_SAAS_PLANS } from './platform-store.mjs'
 import { createBackupService } from './backup.mjs'
 import {createRgpd} from './rgpd.mjs'
 import {existsSync} from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { createServer } from 'node:http'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createAuth } from './auth.mjs'
 import { readFile } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { extname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { seed } from './seed.mjs'
 
 const production = process.env.NODE_ENV === 'production'
+const day=ms=>new Date(ms).toISOString().slice(0,10)
 const {DB_PATH = production ? 'agency.sqlite' : 'data.sqlite', HOST = '127.0.0.1', PORT = 5173} = process.env
 process.umask(0o077)
 function check(ok, message, status = 422) {
   if (!ok) throw Object.assign(Error(message), {status})
 }
-async function body(req,kind) {
+async function rawBody(req,kind) {
   const chunks = []
   let size = 0
+  const maxKb = kind==='backup' ? 8*1024 : (kind==='inspections'||kind==='scanner') ? 6*1024 : 128
   for await (const chunk of req) {
     size += chunk.length
-    check(size <= (kind==='inspections' ? 6*1024 : 128) * 1024, 'Requête trop volumineuse.', 413)
+    check(size <= maxKb * 1024, 'Requête trop volumineuse.', 413)
     chunks.push(chunk)
   }
+  return Buffer.concat(chunks)
+}
+async function body(req,kind) {
+  const buf = await rawBody(req,kind)
   let value
-  try { value = JSON.parse(Buffer.concat(chunks).toString()) } catch {}
+  try { value = JSON.parse(buf.toString()) } catch {}
   check(value && typeof value === 'object' && !Array.isArray(value), 'Objet JSON requis.', 400)
   return value
 }
@@ -45,6 +60,95 @@ async function serveFile(res, path) {
   res.setHeader('Content-Type', types[extname(file)])
   res.setHeader('Cache-Control','no-cache')
   res.end(data)
+}
+
+const workflow = {
+  visits:'propertyId clientId leaseId? date time duration type status agent notes?',
+  inspections:'leaseId type date agent notes? water? electricity? keys status items',
+  quotes:'leaseId date agent status notes? items',
+  deposits:'leaseId date amount method reference agent',
+  settlements:'leaseId date amount reference notes? agent',
+  returns:'leaseId date method reference agent'
+}
+const schema = {
+  contacts:'name role phone email? address? identity?',
+  properties:'name type address city rooms area? rent ownerId',
+  leases:'propertyId tenantId start end rent deposit advance dueDay notes?',
+  mandates:'propertyId start end commission notes?',
+  developments:'name city reference? area ownerId',
+  lots:'developmentId number area price status clientId? reference?',
+  payments:'leaseId month amount date method reference? agent',
+  agency:'name phone address email agent license? tarifs?',
+  ...financeSchema,
+  ...expenseSchema,
+  ...logisSchema,
+  ...prospectsSchema,
+  ...workflow
+}
+const kinds = Object.keys(schema)
+const adminKinds = ['backup', 'conformite', 'rgpd', 'audit', 'accounting', 'finance']
+
+const N = { read: 0, write: 0, del: 0 }
+const R = { read: 1, write: 0, del: 0 }
+const W = { read: 1, write: 1, del: 0 }
+const F = { read: 1, write: 1, del: 1 }
+
+const rolePermissions = {
+  superadmin: Object.fromEntries([...kinds, ...adminKinds].map(k => [k, F])),
+  manager: Object.fromEntries([...kinds, ...adminKinds].map(k => [k, F])),
+  agent: Object.assign(Object.fromEntries(kinds.map(k => [k, W])), { agency: R, reconciliations: N, payouts: N, cashboxes: R }),
+  viewer: Object.assign(Object.fromEntries(kinds.map(k => [k, R])), { reconciliations: N, payouts: N }),
+  comptable: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    for (const k of ['payments', 'reconciliations', 'payouts', 'cashboxes', 'recoveries']) base[k] = W
+    base['expenses'] = F
+    base['agency'] = R
+    base['mandates'] = R
+    base['properties'] = Object.assign({}, W, { del: 0 })
+    base['accounting'] = R
+    base['finance'] = W
+    base['audit'] = R
+    return base
+  })(),
+  caisse: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    const writeKinds = ['payments', 'deposits', 'settlements', 'returns', 'expenses', 'cashboxes']
+    for (const k of kinds) if (writeKinds.includes(k)) base[k] = W
+    base['agency'] = R
+    base['mandates'] = R
+    base['reconciliations'] = N
+    base['payouts'] = N
+    base['properties'] = Object.assign({}, W, { del: 0 })
+    return base
+  })(),
+  juriste: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    for (const k of ['mandates', 'properties', 'lots', 'developments', 'recoveries']) base[k] = W
+    base['reconciliations'] = N
+    base['payouts'] = N
+    return base
+  })(),
+  foncier: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    for (const k of ['properties', 'lots', 'developments', 'mandates']) base[k] = F
+    for (const k of ['contacts', 'leases']) base[k] = W
+    base['reconciliations'] = N
+    base['payouts'] = N
+    return base
+  })(),
+  inspecteur: (function() {
+    const base = Object.fromEntries(kinds.map(k => [k, R]))
+    for (const k of ['inspections', 'visits', 'tickets']) base[k] = F
+    base['reconciliations'] = N
+    base['payouts'] = N
+    return base
+  })()
+}
+
+function can(kind, perm, user) {
+  const perms = rolePermissions[user?.role] || {}
+  const p = perms[kind]
+  return p ? p[perm] || 0 : 0
 }
 
 function createStore(path, agencyName, demo, binding) {
@@ -71,6 +175,22 @@ db.exec(`
  );
  CREATE TABLE IF NOT EXISTS audit (
    seq INTEGER PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP, action TEXT, kind TEXT, id TEXT
+ );
+ CREATE TABLE IF NOT EXISTS scanner_settings (
+   id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL CHECK(json_valid(data))
+ );
+ CREATE TABLE IF NOT EXISTS scanner_scans (
+   id INTEGER PRIMARY KEY AUTOINCREMENT, createdAt TEXT NOT NULL, actor TEXT, category TEXT NOT NULL,
+   label TEXT, source TEXT, confidence REAL, extracted TEXT, image TEXT
+ );
+ CREATE TABLE IF NOT EXISTS enterprise_settings (
+   id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL CHECK(json_valid(data))
+ );
+ CREATE TABLE IF NOT EXISTS enterprise_license (
+   id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL CHECK(json_valid(data))
+ );
+ CREATE TABLE IF NOT EXISTS updater_settings (
+   id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL CHECK(json_valid(data))
  );
 `)
 
@@ -99,118 +219,23 @@ function get(kind, id) {
 }
 const state = () => Object.fromEntries(kinds.map(k => [k, list(k)]))
 
-const workflow = {
-  visits:'propertyId clientId leaseId? date time duration type status agent notes?',
-  inspections:'leaseId type date agent notes? water? electricity? keys status items',
-  quotes:'leaseId date agent status notes? items',
-  deposits:'leaseId date amount method reference agent',
-  settlements:'leaseId date amount reference notes? agent',
-  returns:'leaseId date method reference agent'
-}
-const schema = {
-  contacts:'name role phone email? address? identity?',
-  properties:'name type address city rooms area? rent ownerId',
-  leases:'propertyId tenantId start end rent deposit advance dueDay notes?',
-  mandates:'propertyId start end commission notes?',
-  developments:'name city reference? area ownerId',
-  lots:'developmentId number area price status clientId? reference?',
-  payments:'leaseId month amount date method reference? agent',
-  agency:'name phone address email agent license? tarifs?',
-  ...financeSchema,
-  ...workflow
-}
-const kinds = Object.keys(schema)
-
-const R = { read: 1, write: 0, del: 0 }
-const W = { read: 1, write: 1, del: 0 }
-const F = { read: 1, write: 1, del: 1 }
-
-const rolePermissions = {
-  superadmin: Object.fromEntries(kinds.map(k => [k, F])),
-  manager: Object.fromEntries(kinds.map(k => [k, F])),
-  agent: Object.assign(Object.fromEntries(kinds.map(k => [k, W])), { agency: R }),
-  viewer: Object.fromEntries(kinds.map(k => [k, R])),
-  comptable: (function() {
-    const base = Object.fromEntries(kinds.map(k => [k, R]))
-    const writeKinds = ['payments', 'reconciliations']
-    for (const k of kinds) if (writeKinds.includes(k)) base[k] = W
-    base['agency'] = R
-    base['mandates'] = R
-    base['properties'] = Object.assign({}, W, { del: 0 })
-    return base
-  })(),
-  caisse: (function() {
-    const base = Object.fromEntries(kinds.map(k => [k, R]))
-    const writeKinds = ['payments', 'deposits', 'settlements', 'returns']
-    for (const k of kinds) if (writeKinds.includes(k)) base[k] = W
-    base['agency'] = R
-    base['mandates'] = R
-    base['properties'] = Object.assign({}, W, { del: 0 })
-    return base
-  })(),
-  juriste: (function() {
-    const base = {}
-    for (const k of kinds) {
-      if (['mandates', 'properties', 'lots', 'developments'].includes(k)) {
-        base[k] = W
-      } else if (['inspections', 'quotes', 'deposits', 'settlements', 'returns'].includes(k)) {
-        base[k] = R
-      } else {
-        base[k] = R
-      }
-    }
-    base['agency'] = R
-    return base
-  })(),
-  foncier: (function() {
-    const base = {}
-    for (const k of kinds) {
-      if (['properties', 'lots', 'developments', 'mandates'].includes(k)) {
-        base[k] = F
-      } else if (['contacts', 'leases'].includes(k)) {
-        base[k] = W
-      } else {
-        base[k] = R
-      }
-    }
-    base['agency'] = R
-    return base
-  })(),
-  inspecteur: (function() {
-    const base = {}
-    for (const k of kinds) {
-      if (['inspections', 'visits'].includes(k)) {
-        base[k] = F
-      } else if (k === 'contacts') {
-        base[k] = R
-      } else {
-        base[k] = R
-      }
-    }
-    base['agency'] = R
-    return base
-  })()
-}
-
-function can(kind, perm, user) {
-  const perms = rolePermissions[user.role] || {}
-  const p = perms[kind]
-  return p ? p[perm] || 0 : 0
-}
-
 const choices = {
   role:['Locataire','Propriétaire','Prospect'],
   'properties.type':['Appartement','Villa','Studio','Commerce','Maison','Immeuble'],
   'lots.status':['Disponible','Réservé','Vendu'],
   'payments.method':['Espèces','Wave','Orange Money','MTN Money','Moov Money','Paystack','Virement','Chèque'],
+  'deposits.method':['Espèces','Wave','Orange Money','MTN Money','Moov Money','Virement','Chèque','Aucun versement'],
+  'returns.method':['Espèces','Wave','Orange Money','MTN Money','Moov Money','Virement','Chèque'],
   'visits.type':['Visite commerciale','Entrée','Pré-état des lieux','Sortie','Contrôle','Travaux'],
   'visits.status':['Planifiée','Effectuée','Annulée'],
   'inspections.type':['Entrée','Sortie'],
   'inspections.status':['Brouillon','Validé'],
-  'quotes.status':['Brouillon','Validé']
+  'quotes.status':['Brouillon','Validé'],
+  ...logisChoices,
+  ...prospectChoices
 }
 const refs = {ownerId:'contacts',tenantId:'contacts',clientId:'contacts',propertyId:'properties',developmentId:'developments',leaseId:'leases'}
-const numeric = ['paymentId','area','rooms','commission','rent','deposit','advance','dueDay','price','amount','keys','duration',...Object.keys(refs)]
+const numeric = ['paymentId','area','rooms','commission','rent','deposit','advance','dueDay','price','amount','keys','duration',...logisNumericFields,...prospectNumericFields,...Object.keys(refs)]
 function fields(kind,id,source) {
   const row = {id}
   for (const spec of schema[kind].split(' ')) {
@@ -234,7 +259,7 @@ function fields(kind,id,source) {
       check(typeof v === 'string' && v.length <= (field === 'notes' ? 8000 : 500), 'Texte invalide ou trop long.')
       const options=choices[kind+'.'+field] ?? choices[field]
       if (options) check(options.includes(v), 'Option invalide.')
-      if (['start','end','date'].includes(field)) {
+      if (['start','end','date',...logisDateFields].includes(field)) {
         check(/^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) &&
           new Date(v).toISOString().slice(0,10) === v,'Date invalide.')
       }
@@ -266,8 +291,10 @@ function validate(kind,r,old) {
     const deposit = linked('deposits',r.id)
     if (deposit) check(r.deposit>=deposit.amount,'Dépôt inférieur au montant déjà reçu.',409)
     check(r.dueDay >= 1 && r.dueDay <= 28, 'Échéance du 1 au 28.')
-    if (get('properties',r.propertyId).type !== 'Commerce') {
-      check(r.deposit <= 2*r.rent && r.advance <= 2*r.rent,'Dépôt et avance limités chacun à deux mois de loyer.')
+    const propertyType = get('properties',r.propertyId).type
+    const isResidential = ['Appartement', 'Villa', 'Studio', 'Maison'].includes(propertyType)
+    if (isResidential) {
+      check(r.deposit <= 2*r.rent && r.advance <= 2*r.rent,'Pour les biens résidentiels, le dépôt et l’avance sont limités chacun à deux mois de loyer.')
     }
     if (old) for (const p of list('payments')) if (p.leaseId === r.id)
       check(old.tenantId === r.tenantId && old.rent === r.rent && old.propertyId === r.propertyId && covers(r,p.month),
@@ -312,6 +339,7 @@ function mutate(kind,id,data,key,actor) {
   check(kind!=='payments'|| !old,'Les reçus émis sont définitifs.',405)
   check(kind!=='agency'|| (old && data),'Agence unique.',405)
   if (old && workflow[kind]) guardChange(kind,old,data)
+  if (kind==='cashboxes' && !data && old?.status==='Clôturée') check(false,'Une caisse clôturée ne peut pas être supprimée.',409)
   let row = old
   if (!data) {
     for (const [fk,target] of Object.entries(refs)) if (kind===target) {
@@ -324,6 +352,9 @@ function mutate(kind,id,data,key,actor) {
     row = fields(kind,nextId,{...old,...data})
     validate(kind,row,old)
     if(Object.hasOwn(financeSchema,kind))validateFinance(kind,row,{get,list,check,actor})
+    if(kind==='expenses')validateExpense(row,{get,list,check,actor})
+    if(Object.hasOwn(logisSchema,kind))validateLogis(kind,row,old,{get,list,check,actor})
+    if(kind==='prospects')validateProspect(row,old,{check,actor})
     if (workflow[kind]) validateWorkflow(kind,row,old,data)
     if (kind==='payments') {
       const token = key || null
@@ -507,11 +538,64 @@ function validateWorkflow(kind,r,old,data) {
   Object.assign(r.snapshot,{deposit,quote})
 }
 
+  const getScannerConfig = () => {
+    const r = db.prepare('SELECT data FROM scanner_settings WHERE id=1').get()
+    return sanitizeScannerConfig({}, r ? JSON.parse(r.data) : {})
+  }
+  const setScannerConfig = (input) => {
+    const next = sanitizeScannerConfig(input, getScannerConfig())
+    db.prepare('INSERT OR REPLACE INTO scanner_settings(id,data) VALUES(1,?)').run(JSON.stringify(next))
+    return next
+  }
+  const listScans = () => db.prepare('SELECT id,createdAt,actor,category,label,source,confidence,extracted,image FROM scanner_scans ORDER BY id DESC LIMIT 60').all()
+    .map(r => ({ ...r, extracted: r.extracted ? JSON.parse(r.extracted) : {} }))
+  const addScan = ({ actor, category, label, source, confidence, extracted, image }) => {
+    const createdAt = new Date().toISOString()
+    const info = db.prepare('INSERT INTO scanner_scans(createdAt,actor,category,label,source,confidence,extracted,image) VALUES(?,?,?,?,?,?,?,?)')
+      .run(createdAt, actor || '', category || 'document', String(label || '').slice(0, 200), source || 'local', Number(confidence) || 0, JSON.stringify(extracted || {}), image || '')
+    return { id: Number(info.lastInsertRowid), createdAt, actor, category, label, source, confidence, extracted, image }
+  }
+  const deleteScan = (scanId) => {
+    const info = db.prepare('DELETE FROM scanner_scans WHERE id=?').run(Number(scanId))
+    check(info.changes > 0, 'Document scanné introuvable.', 404)
+    return { ok: true, id: Number(scanId) }
+  }
+
+  const getEnterpriseConfig = () => {
+    const r = db.prepare('SELECT data FROM enterprise_settings WHERE id=1').get()
+    return sanitizeEnterpriseConfig({}, r ? JSON.parse(r.data) : {})
+  }
+  const setEnterpriseConfig = (input) => {
+    const next = sanitizeEnterpriseConfig(input, getEnterpriseConfig())
+    db.prepare('INSERT OR REPLACE INTO enterprise_settings(id,data) VALUES(1,?)').run(JSON.stringify(next))
+    return next
+  }
+  const getEnterpriseLicense = () => {
+    const r = db.prepare('SELECT data FROM enterprise_license WHERE id=1').get()
+    return r ? JSON.parse(r.data) : { ...DEFAULT_LICENSE }
+  }
+  const setEnterpriseLicense = (licenseObj) => {
+    db.prepare('INSERT OR REPLACE INTO enterprise_license(id,data) VALUES(1,?)').run(JSON.stringify(licenseObj))
+    return licenseObj
+  }
+  const getUpdaterConfig = () => {
+    const r = db.prepare('SELECT data FROM updater_settings WHERE id=1').get()
+    return sanitizeUpdaterConfig({}, r ? JSON.parse(r.data) : {})
+  }
+  const setUpdaterConfig = (input) => {
+    const next = sanitizeUpdaterConfig(input, getUpdaterConfig())
+    db.prepare('INSERT OR REPLACE INTO updater_settings(id,data) VALUES(1,?)').run(JSON.stringify(next))
+    return next
+  }
+
   const store = {db, state,list,get,kinds,close:()=>db.close(),conformite:createConformite(db),
     audit:()=>db.prepare("SELECT seq,at,action,kind,id,actor FROM audit ORDER BY seq DESC LIMIT 1000").all(),
-    write:(...args)=>transaction(()=>mutate(...args))
+    write:(...args)=>transaction(()=>mutate(...args)),
+    getScannerConfig, setScannerConfig, listScans, addScan, deleteScan,
+    getEnterpriseConfig, setEnterpriseConfig, getEnterpriseLicense, setEnterpriseLicense,
+    getUpdaterConfig, setUpdaterConfig
   }
-  store.rgpd = createRgpd(db, {get:list.get||get,list,get:store.get,check, audit:store.audit})
+  store.rgpd = createRgpd(db, {get,list,check})
   return store
 }
 export async function application(DB_PATH,cloud=false){
@@ -536,6 +620,8 @@ for(const {agencyId} of auth.unbound()){
   else auth.unused(agencyId)
 }
 const peers=new Map()
+const publicHits=new Map()
+const scannerSessions=createScannerSessionManager()
 function broadcast(agencyId,event) {
   for(const [res,peer] of peers){
     if(event && peer.agencyId!==agencyId)continue
@@ -550,12 +636,59 @@ async function respond(req,res){
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','same-origin')
+  res.setHeader('X-Frame-Options','DENY')
+  res.setHeader('Permissions-Policy','camera=(self), geolocation=(), microphone=()')
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
   const url=new URL(req.url,'http://localhost')
   const {pathname}=url, method=req.method
   if(!pathname.startsWith('/api/'))return serveFile(res,pathname)
   res.setHeader('Content-Type','application/json; charset=utf-8')
   const json=data=>res.end(JSON.stringify(data))
   const [, ,kind,id,...rest]=pathname.split('/')
+  if(method==='GET'&&pathname==='/api/health'){
+    return json({ok:true,status:'healthy',mode:production?'production':'demo',timestamp:new Date().toISOString()})
+  }
+  if(kind==='webhook'&&pathname==='/api/webhook/paystack'){
+    check(method==='POST','Méthode non autorisée.',405)
+    check(/^application\/json(?:;|$)/i.test(req.headers['content-type']||''),'Format JSON requis.',415)
+    const raw=await rawBody(req,'webhook')
+    let payload
+    try{payload=JSON.parse(raw.toString('utf8'))}catch{}
+    check(payload && typeof payload==='object' && !Array.isArray(payload),'Objet JSON requis.',400)
+    const signature=req.headers['x-paystack-signature']
+    if(!signature)throw Object.assign(Error('Signature manquante.'),{status:401})
+    const secret=process.env.PAYSTACK_SECRET_KEY
+    if(!secret||typeof secret!=='string')throw Object.assign(Error('Serveur non configuré pour les webhooks.'),{status:503})
+    const hmac=createHmac('sha256',secret)
+    hmac.update(raw)
+    const expected=hmac.digest('hex')
+    const sigBuf=Buffer.from(String(signature))
+    const expBuf=Buffer.from(expected)
+    if(sigBuf.length!==expBuf.length||!timingSafeEqual(sigBuf,expBuf))throw Object.assign(Error('Signature invalide.'),{status:401})
+    const event=payload?.event
+    if(event==='charge.success'){
+      const data=payload?.data
+      if(data?.subscription?.plan?.plan_code){
+        const subKey=data.subscription.plan.plan_code.replace(/^SUB/,'')
+        if(Object.hasOwn(DEFAULT_SAAS_PLANS,subKey)){
+          const superStore=storeFor({agencyId:1,active:1,name:'SuperAdmin',role:'superadmin',login:'system'})
+          try{
+            const current=superStore.get('subscriptions',subKey)
+            if(current){
+              const now=Date.now()
+              superStore.write('subscriptions',subKey,{
+                ...current,
+                status:'Actif',
+                amount:DEFAULT_SAAS_PLANS[subKey].amount,
+                renewal:day(now+30*86400000)
+              })
+            }
+          }catch(e){console.error('Webhook SaaS update failed:',e)}
+        }
+      }
+    }
+    return json({status:'success'})
+  }
   if(method!=='GET'){
     const origin=req.headers.origin
     check(!origin || (origin!=='null' && (req.headers['sec-fetch-site']==='same-origin' || new URL(origin).host===req.headers.host)), 'Origine non autorisée.',403)
@@ -569,33 +702,328 @@ async function respond(req,res){
     if(method!=='GET')broadcast()
     return json(result)
   }
+  if(pathname==='/api/contact'||pathname==='/api/signup'){
+    check(method==='POST','Méthode non autorisée.',405)
+    const ip=req.socket?.remoteAddress||'local'
+    const now=Date.now()
+    const bucket=publicHits.get(ip)||[]
+    const recent=bucket.filter(t=>t>now-60000)
+    check(recent.length<15,'Trop de demandes. Réessayez dans une minute.',429)
+    recent.push(now)
+    publicHits.set(ip,recent)
+  }
+  if(pathname==='/api/contact'){
+    check(method==='POST','Méthode non autorisée.',405)
+    const data=await body(req,'messages')
+    check(typeof data.name==='string'&&data.name.trim().length>=2&&data.name.trim().length<=150,'Nom requis.',422)
+    check(typeof data.email==='string'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email.trim()),'Courriel invalide.',422)
+    check(typeof data.message==='string'&&data.message.trim().length>=5&&data.message.trim().length<=4000,'Message requis.',422)
+    const store1=storeFor({agencyId:1})
+    store1.db.exec('CREATE TABLE IF NOT EXISTS public_leads(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, data TEXT NOT NULL, at TEXT DEFAULT CURRENT_TIMESTAMP)')
+    store1.db.prepare('INSERT INTO public_leads(kind,data) VALUES(?,?)').run('contact',JSON.stringify({name:data.name.trim(),email:data.email.trim(),telephone:String(data.telephone||'').trim().slice(0,40),agence:String(data.agence||'').trim().slice(0,150),message:data.message.trim()}))
+    return json({status:'success',message:'Votre demande a bien été enregistrée. Notre équipe vous répondra sous 24 h ouvrées.'})
+  }
+  if(pathname==='/api/signup'){
+    check(method==='POST','Méthode non autorisée.',405)
+    const data=await body(req,'signup')
+    check(typeof data.agenceName==='string'&&data.agenceName.trim().length>=2&&data.agenceName.trim().length<=150,'Nom de l’agence requis.',422)
+    check(typeof data.responsable==='string'&&data.responsable.trim().length>=2&&data.responsable.trim().length<=150,'Nom du responsable requis.',422)
+    check(typeof data.email==='string'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email.trim()),'Courriel professionnel invalide.',422)
+    check(typeof data.telephone==='string'&&data.telephone.trim().length>=6&&data.telephone.trim().length<=40,'Téléphone requis.',422)
+    check(['essentiel','pro','entreprise'].includes(data.plan),'Formule invalide.',422)
+    check(data.cgu===true&&data.confidentialite===true,'Acceptez les CGU et la politique de confidentialité.',422)
+    const store1=storeFor({agencyId:1})
+    store1.db.exec('CREATE TABLE IF NOT EXISTS public_leads(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, data TEXT NOT NULL, at TEXT DEFAULT CURRENT_TIMESTAMP)')
+    const info=store1.db.prepare('INSERT INTO public_leads(kind,data) VALUES(?,?)').run('signup',JSON.stringify({
+      agenceName:data.agenceName.trim(),responsable:data.responsable.trim(),email:data.email.trim().toLowerCase(),
+      telephone:data.telephone.trim(),ville:String(data.ville||'').trim().slice(0,100),plan:data.plan,paymentMethod:String(data.paymentMethod||'').trim().slice(0,60)
+    }))
+    return json({status:'success',requestId:Number(info.lastInsertRowid),message:'Demande d’essai de 14 jours enregistrée. Vous recevrez vos accès d’activation par e-mail après vérification.'})
+  }
+  // Terminal Smartphone (Android / iOS) — appairage par jeton/PIN temporaire
+  if(kind==='scanner' && id==='pair' && rest.length>=1){
+    const code=decodeURIComponent(rest[0])
+    const sess=scannerSessions.resolveSession(code)
+    check(sess,'Session d’appairage introuvable ou expirée. Générez un nouveau QR Code sur le poste principal.',404)
+    const pairStore=storeFor({agencyId:sess.agencyId})
+    const cfg=pairStore.getScannerConfig()
+    check(cfg.enabled && cfg.allowMobileTerminal,'Le terminal smartphone est désactivé dans la configuration de l’agence.',403)
+    if(method==='GET' && rest.length===1){
+      return json({
+        ok:true, pin:sess.pin, category:sess.category, status:sess.status,
+        expiresAt:sess.expiresAt,
+        agencyName:pairStore.get('agency',1)?.name||'LOGIS PRO AFRICA',
+        config:{defaultDocumentQuality:cfg.defaultDocumentQuality,maxPhotoKb:cfg.maxPhotoKb,ocrMode:cfg.ocrMode}
+      })
+    }
+    if(method==='POST' && rest.length===2 && rest[1]==='upload'){
+      const data=await body(req,'scanner')
+      const imageDataUrl=typeof data.imageDataUrl==='string'?data.imageDataUrl:''
+      if(imageDataUrl){
+        check(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imageDataUrl),'Format d’image non supporté (JPEG, PNG ou WebP requis).',422)
+        const approxKb=Math.round((imageDataUrl.length*3/4)/1024)
+        check(approxKb<=cfg.maxPhotoKb,`Image trop volumineuse (${approxKb} Ko > limite ${cfg.maxPhotoKb} Ko).`,413)
+      }
+      const category=['id_card','photo','document'].includes(data.category)?data.category:sess.category
+      const rawText=typeof data.rawText==='string'?data.rawText.slice(0,4000):''
+      const mrzText=typeof data.mrzText==='string'?data.mrzText.slice(0,1000):''
+      const label=typeof data.label==='string'?data.label.trim().slice(0,200):''
+      const extracted=category==='id_card'||mrzText||rawText
+        ? await extractIdentity({imageDataUrl,rawText,mrzText,config:cfg})
+        : {fields:{},source:'capture-mobile',confidence:1,warnings:[]}
+      const storedScan=pairStore.addScan({
+        actor:`${sess.actor} (Mobile)`,
+        category,
+        label:label||(category==='id_card'?'Carte d’identité scannée':category==='photo'?'Photo terrain':'Document scanné'),
+        source:extracted.source,
+        confidence:extracted.confidence,
+        extracted:extracted.fields,
+        image:cfg.keepOriginalImage?imageDataUrl:''
+      })
+      scannerSessions.completeSession(sess.token,{
+        scanId:storedScan.id,
+        category,
+        label:storedScan.label,
+        imageDataUrl:cfg.keepOriginalImage?imageDataUrl:'',
+        extracted
+      })
+      broadcast(sess.agencyId,{kind:'scanner',method:'UPLOAD',scanId:storedScan.id})
+      return json({ok:true,scanId:storedScan.id,extracted})
+    }
+    check(false,'Action terminal mobile non supportée.',404)
+  }
   const user=auth.session(req)
   check(user,'Authentification requise.',401)
   check(!req.headers['x-user-id'] || req.headers['x-user-id']===String(user.id),'Compte de session modifié.',401)
   const store=storeFor(user)
 
-  if(Object.hasOwn(financeSchema,kind))check(can(kind,'read',user),'Réservé aux responsables.',403)
+  if(kind==='scanner'){
+    if(id==='config' && !rest.length){
+      if(method==='GET') return json(publicScannerConfig(store.getScannerConfig()))
+      if(method==='PUT'){
+        check(can('agency','write',user),'Configuration du scanner réservée aux responsables.',403)
+        const data=await body(req,'scanner')
+        check(auth.session(req)?.id===user.id,'Session expirée.',401)
+        const updated=store.setScannerConfig(data)
+        return json(publicScannerConfig(updated))
+      }
+      check(false,'Méthode non autorisée.',405)
+    }
+    if(id==='extract' && method==='POST' && !rest.length){
+      check(can('contacts','write',user),'Droits insuffisants.',403)
+      const cfg=store.getScannerConfig()
+      check(cfg.enabled,'Le module scanner/OCR est désactivé dans la configuration.',403)
+      const data=await body(req,'scanner')
+      const imageDataUrl=typeof data.imageDataUrl==='string'?data.imageDataUrl:''
+      if(imageDataUrl){
+        check(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imageDataUrl),'Format d’image non supporté.',422)
+        const approxKb=Math.round((imageDataUrl.length*3/4)/1024)
+        check(approxKb<=cfg.maxPhotoKb,`Image trop volumineuse (${approxKb} Ko > limite ${cfg.maxPhotoKb} Ko).`,413)
+      }
+      const category=['id_card','photo','document'].includes(data.category)?data.category:'id_card'
+      const rawText=typeof data.rawText==='string'?data.rawText.slice(0,4000):''
+      const mrzText=typeof data.mrzText==='string'?data.mrzText.slice(0,1000):''
+      const extracted=await extractIdentity({imageDataUrl,rawText,mrzText,config:cfg})
+      let scanId=null
+      if(data.saveScan!==false){
+        const saved=store.addScan({
+          actor:user.name,
+          category,
+          label:String(data.label||(category==='id_card'?'Scan pièce d’identité':'Document scanné')).slice(0,200),
+          source:extracted.source,
+          confidence:extracted.confidence,
+          extracted:extracted.fields,
+          image:cfg.keepOriginalImage?imageDataUrl:''
+        })
+        scanId=saved.id
+      }
+      return json({ok:true,scanId,extracted})
+    }
+    if(id==='sessions'){
+      if(method==='POST' && !rest.length){
+        check(can('contacts','write',user),'Droits insuffisants.',403)
+        const cfg=store.getScannerConfig()
+        check(cfg.enabled && cfg.allowMobileTerminal,'Le terminal mobile est désactivé dans la configuration.',403)
+        const data=await body(req,'scanner')
+        const sess=scannerSessions.createSession({
+          agencyId:user.agencyId,
+          userId:user.id,
+          actor:user.name,
+          category:data.category||'id_card',
+          ttlMinutes:cfg.sessionTtlMinutes,
+          target:data.target||'wizard'
+        })
+        res.statusCode=201
+        return json({
+          ok:true,
+          token:sess.token,
+          pin:sess.pin,
+          category:sess.category,
+          expiresAt:sess.expiresAt,
+          urlPath:`/scanner.html?token=${sess.token}`
+        })
+      }
+      if(method==='GET' && rest.length===1){
+        const sess=scannerSessions.resolveSession(decodeURIComponent(rest[0]))
+        check(sess && sess.agencyId===user.agencyId,'Session d’appairage introuvable ou expirée.',404)
+        return json({status:sess.status,pin:sess.pin,category:sess.category,receivedAt:sess.receivedAt||null,expiresAt:sess.expiresAt,result:sess.result})
+      }
+      check(false,'Action session introuvable.',404)
+    }
+    if(id==='scans'){
+      if(method==='GET' && !rest.length) return json({scans:store.listScans()})
+      if(method==='DELETE' && rest.length===1){
+        check(can('contacts','del',user),'Droits insuffisants.',403)
+        return json(store.deleteScan(rest[0]))
+      }
+      check(false,'Action historique scanner introuvable.',404)
+    }
+    check(false,'Route scanner introuvable.',404)
+  }
+
+  if(kind==='enterprise'){
+    if(id==='config' && !rest.length){
+      if(method==='GET') return json(publicEnterpriseConfig(store.getEnterpriseConfig()))
+      if(method==='PUT'){
+        check(can('agency','write',user),'Configuration entreprise réservée aux responsables.',403)
+        const data=await body(req,'agency')
+        check(auth.session(req)?.id===user.id,'Session expirée.',401)
+        const updated=store.setEnterpriseConfig(data)
+        return json(publicEnterpriseConfig(updated))
+      }
+      check(false,'Méthode non autorisée.',405)
+    }
+    if(id==='license' && !rest.length){
+      const secret=process.env.LICENSE_SECRET||process.env.VAULT_KEY||'logis-pro-local-eval-key'
+      if(method==='GET'){
+        const lic=store.getEnterpriseLicense()
+        const status=lic.signature?verifyLicenseKey(lic,secret):{valid:true,status:'active',readOnlyExportAllowed:true,edition:lic.edition||'Standard',limits:EDITIONS[lic.edition||'Standard'].limits,features:EDITIONS[lic.edition||'Standard'].features}
+        return json({license:lic,verification:status,editions:EDITIONS})
+      }
+      if(method==='PUT'){
+        check(can('agency','write',user),'Gestion des licences réservée aux responsables.',403)
+        const data=await body(req,'agency')
+        check(auth.session(req)?.id===user.id,'Session expirée.',401)
+        if(data.signature){
+          const v=verifyLicenseKey(data,secret)
+          check(v.status!=='invalid','Signature de licence invalide.',422)
+          const saved=store.setEnterpriseLicense(data)
+          return json({license:saved,verification:v,editions:EDITIONS})
+        }
+        const edition=Object.hasOwn(EDITIONS,data.edition)?data.edition:'Standard'
+        const saved=store.setEnterpriseLicense({...DEFAULT_LICENSE,edition,holder:String(data.holder||store.get('agency',1)?.name||'Entreprise').slice(0,150),activatedAt:new Date().toISOString().slice(0,10)})
+        return json({license:saved,verification:{valid:true,status:'active',readOnlyExportAllowed:true,edition,limits:EDITIONS[edition].limits,features:EDITIONS[edition].features},editions:EDITIONS})
+      }
+      check(false,'Méthode non autorisée.',405)
+    }
+    check(false,'Route entreprise introuvable.',404)
+  }
+
+  if(kind==='updates'){
+    if(id==='config' && !rest.length){
+      if(method==='GET') return json({...store.getUpdaterConfig(),currentVersion:getCurrentAppVersion()})
+      if(method==='PUT'){
+        check(can('agency','write',user),'Configuration des mises à jour réservée aux responsables.',403)
+        const data=await body(req,'agency')
+        check(auth.session(req)?.id===user.id,'Session expirée.',401)
+        return json({...store.setUpdaterConfig(data),currentVersion:getCurrentAppVersion()})
+      }
+      check(false,'Méthode non autorisée.',405)
+    }
+    if(id==='check' && method==='GET' && !rest.length){
+      const cfg=store.getUpdaterConfig()
+      try{
+        const result=await checkGithubUpdates(cfg)
+        if(result.updateAvailable && cfg.notifyUsers){
+          broadcast(user.agencyId,{kind:'updates',method:'AVAILABLE',latestVersion:result.latestVersion})
+        }
+        return json(result)
+      }catch(e){
+        return json({ok:false,currentVersion:getCurrentAppVersion(),updateAvailable:false,error:e.message})
+      }
+    }
+    if(id==='download' && method==='POST' && !rest.length){
+      check(!cloud,'Téléchargement direct disponible uniquement en mode Desktop / Serveur local.',400)
+      check(can('agency','write',user),'Téléchargement réservé aux responsables.',403)
+      const data=await body(req,'agency')
+      check(auth.session(req)?.id===user.id,'Session expirée.',401)
+      check(typeof data.downloadUrl==='string' && data.downloadUrl.startsWith('https://github.com/'),'URL GitHub Releases HTTPS requise.',422)
+      const destDir=resolve(process.env.LOCALAPPDATA||process.cwd(),'LogisProAfrica','updates')
+      const downloaded=await downloadAndVerifyAsset({
+        downloadUrl:data.downloadUrl,
+        fileName:data.fileName||'LogisProAfrica_Setup.exe',
+        expectedSha256:data.sha256||'',
+        destDir
+      })
+      return json(downloaded)
+    }
+    check(false,'Route mises à jour introuvable.',404)
+  }
+
+  if(kind==='accounting'){
+    check(can('accounting','read',user),'Comptabilité réservée aux responsables et comptables.',403)
+    check(method==='GET' && !id && !rest.length,'Route comptable introuvable.',404)
+    const now=day(Date.now())
+    const from=url.searchParams.get('from')||(now.slice(0,7)+'-01')
+    const to=url.searchParams.get('to')||now
+    const isDate=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v
+    check(isDate(from)&&isDate(to)&&from<=to,'Période comptable invalide.')
+    return json(buildAccountingReport(store.state(),{from,to,today:now}))
+  }
 
   if(kind==='backup'){
     check(can('backup','read',user),'Sauvegarde réservée aux responsables.',403)
-    const backupSvc = createBackupService(store.db, {agencyName: store.get('agency', 1)?.name || 'Agence', agencyId: user.agencyId})
+    const backupSvc = createBackupService(store.db, {
+      agencyName: store.get('agency', 1)?.name || 'Agence',
+      agencyId: user.agencyId,
+      kinds: store.kinds,
+      write: (...args) => store.write(...args)
+    })
 
-    if(method==='GET' && !rest.length){
+    if(id==='export' && !rest.length){
+      if(method==='GET'){
+        return json(backupSvc.createSnapshot({ actor: user.login }))
+      }
+      if(method==='POST'){
+        const postData = await body(req, kind)
+        check(auth.session(req)?.id===user.id,'Session expirée.',401)
+        return json(backupSvc.createSnapshot({ actor: user.login, encryptPassphrase: postData.encryptPassphrase }))
+      }
+      check(false,'Méthode non autorisée.',405)
+    }
+    if(id==='restore' && method==='POST' && !rest.length){
+      const postData = await body(req, kind)
+      check(auth.session(req)?.id===user.id,'Session expirée.',401)
+      const mode = postData.mode === 'replace' ? 'replace' : 'dry-run'
+      if(mode==='replace') check(can('backup','write',user),'Droits insuffisants.',403)
+      const result = backupSvc.restoreSnapshot(postData.snapshot, { mode, passphrase: postData.passphrase, actor: user.login })
+      if(mode==='replace') broadcast(user.agencyId, { kind: 'backup', method: 'RESTORE' })
+      return json(result)
+    }
+    if(id==='import' && method==='POST' && !rest.length){
+      check(can('backup','write',user),'Droits insuffisants.',403)
+      const postData = await body(req, kind)
+      check(auth.session(req)?.id===user.id,'Session expirée.',401)
+      check(['contacts','properties'].includes(postData.kind),'Type d’importation non supporté (contacts ou properties).')
+      const result = backupSvc.importCsvBatch({ kind: postData.kind, rows: postData.rows, actor: user.login })
+      if(result.imported>0) broadcast(user.agencyId, { kind: postData.kind, method: 'IMPORT' })
+      return json(result)
+    }
+    if(method==='GET' && !id && !rest.length){
       return json(await backupSvc.listBackups())
     }
-    if(method==='GET' && rest.length===1){
-      const backupDate = rest[0]
-      return json(await backupSvc.restoreBackup(backupDate, {mode: 'dry-run'}))
+    if(method==='GET' && id && !rest.length){
+      return json(await backupSvc.restoreBackup(decodeURIComponent(id), {mode: 'dry-run'}))
     }
-    if(method==='POST' && rest.length===0){
+    if(method==='POST' && !id && !rest.length){
       const postData = await body(req, kind)
       check(auth.session(req)?.id===user.id,'Session expirée.',401)
       const { type='full', encrypt } = postData
-      return json(await backupSvc.createBackup({ encryptPassphrase: encrypt || process.env.VAULT_KEY, type }))
+      return json(await backupSvc.createBackup({ actor: user.login, encryptPassphrase: encrypt || process.env.VAULT_KEY, type }))
     }
-    if(method==='DELETE' && rest.length===1){
+    if(method==='DELETE' && id){
       check(can('backup','del',user),'Droits insuffisants.',403)
-      const [, backupKey] = pathname.split('/')
+      const backupKey = decodeURIComponent(pathname.slice('/api/backup/'.length))
       return json(await backupSvc.deleteBackup(backupKey))
     }
     check(false,'Action non supportée.',404)
@@ -613,7 +1041,7 @@ async function respond(req,res){
     check(can('rgpd','read',user),'Espace RGPD réservé aux responsables.',403)
     const data=method==='GET'?undefined:await body(req,kind)
     check(auth.session(req)?.id===user.id,'Session expirée.',401)
-    const result=store.rgpd.handle(method, rest, data, user)
+    const result=store.rgpd.handle(method, id ? [id, ...rest] : [], data, user)
     if(method!=='GET')broadcast(user.agencyId,{kind,method})
     return json(result)
   }
@@ -631,7 +1059,7 @@ async function respond(req,res){
   if (method === 'GET' && pathname === '/api/state') {
     const records=store.state()
     if(can('conformite','read',user))records.conformite=store.conformite('GET',undefined,undefined,user).rows
-    else for(const k of Object.keys(financeSchema))delete records[k]
+    if(!can('reconciliations','read',user))for(const k of Object.keys(financeSchema))delete records[k]
     if (new URL(req.url,'http://localhost').searchParams.get('photos')==='0') {
       for(const report of records.inspections) for(const item of report.items){
         if(item.photo){delete item.photo;item.hasPhoto=true}
@@ -646,9 +1074,9 @@ async function respond(req,res){
   else check(can(kind,'write',user),'Droits insuffisants.',403)
   const data=method==='DELETE'?null:await body(req,kind)
   check(auth.session(req)?.id===user.id,'Session expirée.',401)
-  if(data&&['payments','deposits','settlements','returns'].includes(kind))data.agent=user.name
+  if(data&&['payments','deposits','settlements','returns','expenses'].includes(kind))data.agent=user.name
   if(kind==='payments'&&data?.method==='Paystack'){
-    check(can('payments','write',user),'Réservé aux responsables.',403)
+    check(['superadmin','manager','comptable'].includes(user.role),'Vérification Paystack réservée aux responsables et comptables.',403)
     const secret=process.env['PAYSTACK_SECRET_KEY_'+user.agencyId]||(user.agencyId===1?process.env.PAYSTACK_SECRET_KEY:'')
     const proof=await verifyPaystack({reference:data.reference,amount:Number(data.amount)},{secret})
     check(proof.paidAt.slice(0,10)===data.date,'La date diffère de celle de Paystack.')
@@ -675,4 +1103,5 @@ async function start() {
   })).listen(Number(PORT), HOST, function () { console.log('http://' + HOST + ':' + this.address().port) })
 }
 
-if(!process.env.VERCEL && process.env.IMMOVIA_LIBRARY!=='1')await start()
+const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if(isMain && !process.env.VERCEL && process.env.IMMOVIA_LIBRARY!=='1')await start()

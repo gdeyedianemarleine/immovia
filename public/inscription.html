@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Inscription - ImmoVia Gestion Locative</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#007d58">
+  <link rel="icon" href="/mark.svg">
+  <style>
+    @font-face{font-family:Open;src:url(/Regular.woff);font-weight:400;font-display:swap}
+    @font-face{font-family:Open;src:url(/Semibold.woff);font-weight:500 600;font-display:swap}
+    @font-face{font-family:Open;src:url(/Bold.woff);font-weight:700 900;font-display:swap}
+    :root{--green:#007d58;--green-dark:#006245;--green-soft:#e2f5ee;--ink:#162438;--muted:#5f7083;--line:#e3e8ee;--bg:#f6f8fa;--card:#ffffff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 Open,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--green);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+    .topbar-in{max-width:1040px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-1px;color:var(--ink)}
+    .brand:hover{text-decoration:none}
+    .brand span{color:var(--green)}
+    .nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+    .nav a{color:#415266}
+    .nav a.active,.nav a:hover{color:var(--green)}
+    .hero{max-width:1040px;margin:32px auto 0;padding:0 24px;text-align:center}
+    .hero-box{background:linear-gradient(125deg,#00684a,#008c63);color:#fff;border-radius:18px;padding:34px 36px;box-shadow:0 8px 24px #005b4018}
+    .hero-box h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.8px;line-height:1.2}
+    .hero-box p{margin:0;color:#e3faf1;max-width:740px;font-size:14.5px}
+    .wrap{max-width:1040px;margin:24px auto 48px;padding:0 24px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 30px;box-shadow:0 2px 6px #16243806}
+    .card h2{margin:0 0 12px;font-size:18px;letter-spacing:-.3px;color:var(--ink);display:flex;align-items:center;gap:10px}
+    .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--green-soft);color:var(--green);font-size:13px;font-weight:700;flex:none}
+    .form-group{margin-bottom:20px}
+    .form-group label{display:block;margin-bottom:8px;font-weight:600;color:var(--ink)}
+    .form-group input,.form-group select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+    .form-group input:focus{outline:none;border-color:var(--green);background:#f2faf7}
+    .btn{display:inline-block;text-align:center;padding:12px 24px;border-radius:8px;font-weight:600;text-decoration:none}
+    .btn-primary{background:var(--green);color:#fff;border:none;cursor:pointer}
+    .btn-primary:hover{background:var(--green-dark)}
+    .btn-outline{border:2px solid var(--green);color:var(--green);background:#fff}
+    .btn-outline:hover{background:#f2faf7}
+    .features{margin-top:16px;font-size:14px;color:#2c3e52}
+    .features ul{list-style:none;padding:0;margin:0}
+    .features li{display:flex;align-items:gap:8px;margin-bottom:6px}
+    .features svg{width:16px;height:16px;fill:var(--green);flex-shrink:0}
+    footer{border-top:1px solid var(--line);background:#fff;padding:24px;font-size:13px;color:var(--muted)}
+    .foot-in{max-width:1040px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .foot-links{display:flex;gap:16px;flex-wrap:wrap}
+    @media(max-width:680px){.hero-box,.card{padding:22px 18px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Immo<span>Via</span></a>
+      <nav class="nav" aria-label="Navigation">
+        <a href="/tarifs_saas.html">Tarifs</a>
+        <a href="/inscription.html" class="active">Inscription</a>
+        <a href="/politique_confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU / CGV</a>
+        <a href="/" class="cta">Connexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-box">
+      <h1>Créer votre compte agence</h1>
+      <p>Commencez votre période d'essai gratuite de 14 jours. Aucun engagement.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <article class="card">
+      <h2><span class="num">1</span> Informations professionnelles</h2>
+      <form id="inscriptionForm">
+        <div class="form-group">
+          <label for="agenceName">Nom de l'agence *</label>
+          <input type="text" id="agenceName" name="agenceName" required maxlength="100" placeholder="Ex: Agence Immobilière Dupont">
+        </div>
+        <div class="form-group">
+          <label for="responsable">Nom du responsable *</label>
+          <input type="text" id="responsable" name="responsable" required maxlength="100" placeholder="Ex: Jean Dupont">
+        </div>
+        <div class="form-group">
+          <label for="email">Email professionnel *</label>
+          <input type="email" id="email" name="email" required placeholder="exemple@agence.com">
+        </div>
+        <div class="form-group">
+          <label for="telephone">Téléphone *</label>
+          <input type="tel" id="telephone" name="telephone" required placeholder="+225 00 00 00 00">
+        </div>
+        <div class="form-group">
+          <label for="ville">Ville *</label>
+          <input type="text" id="ville" name="ville" required placeholder="Abidjan">
+        </div>
+      </form>
+    </article>
+
+    <article class="card">
+      <h2><span class="num">2</span> Choisir votre formule</h2>
+      <div id="planSelection">
+        <div class="form-group">
+          <label for="plan">Formule souhaitée *</label>
+          <select id="plan" name="plan">
+            <option value="essentiel">Essentiel - 25 000 FCFA/mois</option>
+            <option value="pro">Pro - 45 000 FCFA/mois</option>
+            <option value="entreprise">Entreprise - Sur devis</option>
+          </select>
+        </div>
+        <div id="planDetails" class="features">
+          <ul>
+            <li>✅ Essai gratuit de 14 jours</li>
+            <li>✅ Annulation sans frais</li>
+            <li>✅ Export des données intégré</li>
+            <li>✅ Support technique inclus</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span class="num">3</span> Mode de paiement</h2>
+      <div id="paymentMethods">
+        <div class="form-group">
+          <label for="paymentMethod">Méthode de paiement *</label>
+          <select id="paymentMethod" name="paymentMethod">
+            <option value="mobile-money">Mobile Money (Wave, Orange Money, MTN MoMo)</option>
+            <option value="virement">Virement bancaire</option>
+            <option value="paystack">Paystack</option>
+          </select>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span class="num">4</span> Consentements</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="cgu" name="cgu" required>
+          J'accepte les <a href="/cgu.html">Conditions Générales d'Utilisation</a>
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="confidentialite" name="confidentialite" required>
+          J'accepte la <a href="/politique_confidentialite.html">Politique de Confidentialité</a>
+        </label>
+      </div>
+    </article>
+
+    <div id="signupFeedback" style="display:none;max-width:680px;margin:0 auto 18px;padding:14px 18px;border-radius:10px;font-weight:500"></div>
+
+    <div style="text-align:center">
+      <button type="button" class="btn btn-primary" id="submitBtn" style="padding:14px 32px;font-size:16px">
+        Démarrer l'essai gratuit
+      </button>
+    </div>
+
+    <p style="text-align:center;margin-top:16px;color:var(--muted)">
+      En vous inscrivant, vous bénéficiez d'une période d'essai de 14 jours sans frais.
+      Vos identifiants sécurisés vous sont transmis après validation.
+    </p>
+  </main>
+
+  <footer>
+    <div class="foot-in">
+      <span>© 2026 ImmoVia · Abidjan, Côte d'Ivoire</span>
+      <div class="foot-links">
+        <a href="/tarifs_saas.html">Tarifs</a>
+        <a href="/cgu.html">CGU / CGV</a>
+        <a href="/politique_confidentialite.html">Confidentialité</a>
+        <a href="/mentions_legales.html">Mentions légales</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const planSelect = document.getElementById('plan');
+    const planDetails = document.getElementById('planDetails');
+    const submitBtn = document.getElementById('submitBtn');
+    const feedback = document.getElementById('signupFeedback');
+    const infoForm = document.getElementById('inscriptionForm');
+
+    planSelect.addEventListener('change', function() {
+      const plan = this.value;
+      const details = {
+        essentiel: ['✅ Jusqu\'à 30 biens gérés', '✅ 3 utilisateurs autorisés', '✅ Gestion locative complète', '✅ Quittances et reçus', '✅ Export PDF des états des lieux'],
+        pro: ['✅ Biens illimités', '✅ Jusqu\'à 15 utilisateurs', '✅ Lotissements et foncier', '✅ États des lieux photo', '✅ Gestion des cautions', '✅ Vérification Paystack', '✅ Comptabilité SYSCOHADA & rapprochements'],
+        entreprise: ['✅ Multi-agences illimité', '✅ Utilisateurs illimités', '✅ Paramétrage de rétention dédié', '✅ Accompagnement personnalisé', '✅ Intégration API sur mesure']
+      };
+
+      const ul = planDetails.querySelector('ul');
+      ul.innerHTML = details[plan].map(f => `<li>${f}</li>`).join('');
+    });
+
+    planSelect.dispatchEvent(new Event('change'));
+    const urlParams = new URLSearchParams(window.location.search);
+    const planParam = urlParams.get('plan');
+    if (planParam && ['essentiel', 'pro', 'entreprise'].includes(planParam)) {
+      planSelect.value = planParam;
+      planSelect.dispatchEvent(new Event('change'));
+    }
+
+    function showBanner(msg, ok) {
+      feedback.style.display = 'block';
+      feedback.style.background = ok ? '#e2f5ee' : '#fff3f1';
+      feedback.style.color = ok ? '#006245' : '#a53932';
+      feedback.style.border = ok ? '1px solid #9ad9c1' : '1px solid #f4c2bd';
+      feedback.textContent = msg;
+    }
+
+    submitBtn.addEventListener('click', async function() {
+      if (!infoForm.reportValidity()) return;
+      const cgu = document.getElementById('cgu');
+      const conf = document.getElementById('confidentialite');
+      if (!cgu.checked || !conf.checked) {
+        return showBanner('Veuillez accepter les CGU/CGV et la politique de confidentialité.', false);
+      }
+      const payload = {
+        agenceName: document.getElementById('agenceName').value.trim(),
+        responsable: document.getElementById('responsable').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        telephone: document.getElementById('telephone').value.trim(),
+        ville: document.getElementById('ville').value.trim(),
+        plan: planSelect.value,
+        paymentMethod: document.getElementById('paymentMethod').value,
+        cgu: true,
+        confidentialite: true
+      };
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enregistrement…';
+      try {
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Inscription impossible.');
+        showBanner(data.message + ' (Référence #' + data.requestId + ')', true);
+        infoForm.reset();
+        cgu.checked = false;
+        conf.checked = false;
+      } catch (err) {
+        showBanner(err.message, false);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Démarrer l\'essai gratuit';
+      }
+    });
+  </script>
+</body>
+</html>

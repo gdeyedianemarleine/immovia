@@ -1,0 +1,75 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows Package & Installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Build Windows bundle
+        run: |
+          if (-not (Test-Path '.\scripts\build_windows.ps1')) {
+            throw 'Missing .\scripts\build_windows.ps1'
+          }
+          .\scripts\build_windows.ps1
+
+      - name: Install Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          $isccDir = 'C:\Program Files (x86)\Inno Setup 6'
+          if (Test-Path $isccDir) {
+            Add-Content -Path $env:GITHUB_PATH -Value $isccDir
+          }
+
+      - name: Build Windows installer
+        run: |
+          if (-not (Test-Path '.\scripts\build_installer.ps1')) {
+            throw 'Missing .\scripts\build_installer.ps1'
+          }
+          .\scripts\build_installer.ps1
+
+      - name: Generate SHA-256 checksums
+        run: node scripts/generate_checksums.mjs dist/windows
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-dist
+          path: |
+            dist/windows/*
+            dist/reports/SHA256SUMS.txt
+            dist/reports/BUILD_MANIFEST.json
+          retention-days: 30
+          if-no-files-found: error

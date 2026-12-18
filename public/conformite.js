@@ -41,7 +41,7 @@
     const links=[['','Toutes'],['late','En retard'],['soon','À rappeler'],['later','À venir'],['closed','Clôturées']]
     el('content').innerHTML=`<section class="panel cf-panel">
       <div class="cf-head"><div><h2>Registre des obligations</h2><small>Rappels dans l’application, à l’heure d’Abidjan.</small></div>
-        <button class="btn primary" id="cfAdd">${icon('plus')} Ajouter une obligation</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cfRgpd">${icon('shield')} Politique RGPD / ARTCI</button><button class="btn primary" id="cfAdd">${icon('plus')} Ajouter une obligation</button></div></div>
       <div class="cf-filter">${links.map(([key,label])=>`<button data-cf="${key}">${label} · ${records.filter(r=>!key||group(r)===key).length}</button>`).join('')}</div>
       <div class="cf-search"><input id="cfQuery" type="search" aria-label="Rechercher une obligation" placeholder="Dossier, obligation, responsable, justificatif…" value="${esc(view.q)}">
         <select id="cfDomain" aria-label="Domaine"><option value="">Tous les domaines</option>${options(categories,view.category)}</select></div>
@@ -62,6 +62,7 @@
         <span>${fmtDate(r.due)}</span>${tag(r)}${icon('chevron',15)}</button>`).join('')||
         `<p class="cf-empty">${records.length?'Aucun résultat pour ces filtres.':'Ajoutez une obligation ou choisissez un point de contrôle ci-dessous.'}</p>`
     }
+    el('cfRgpd').onclick=()=>openRgpdModal()
     el('cfAdd').onclick=()=>edit()
     for(const b of filters)b.onclick=()=>{view.group=b.dataset.cf;draw()}
     for(const b of document.querySelectorAll('[data-template]'))b.onclick=()=>{

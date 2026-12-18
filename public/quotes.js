@@ -71,8 +71,8 @@ function printable(d){
     ${q.items.length?`<table><thead><tr><th>Élément et constat</th><th>Travaux et imputation</th><th>Qté</th><th>PU (FCFA)</th><th>Total (FCFA)</th></tr></thead><tbody>
     ${q.items.map(r=>{
       const i=exit.items[r.index],old=entryItem(d,i)
-      return `<tr><td><b>${esc(itemName(i))}</b><br>${esc(old?.condition||'Non comparé')} → ${esc(i.condition)}<br>${esc(i.notes)}</td>
-        <td>${esc(r.work)}<br><b>${esc(r.payer)}</b><br>${esc(r.reason)}</td>
+      return `<tr><td><b>${esc(itemName(i))}</b><br>${esc(old?.condition||'Non comparé')} → ${esc(i.condition)}${i.notes?'<br>'+esc(i.notes):''}</td>
+        <td>${esc(r.work)}<br><b>${esc(r.payer)}</b>${r.reason?'<br>'+esc(r.reason):''}</td>
         <td>${r.quantity}</td><td>${r.price.toLocaleString('fr-FR')}</td><td>${(r.price*r.quantity).toLocaleString('fr-FR')}</td></tr>`
     }).join('')}</tbody></table>`:'<p>Aucune intervention prévue.</p>'}
     <h2>Total estimé · ${money(q.total)}</h2>
@@ -107,10 +107,10 @@ window.editQuote=function(leaseId=null){
   if(!canWrite()||d.quote?.status===valid)return review(d)
   const {quote:q,exit}=d
   const box=modal(q?'Modifier le devis':'Chiffrer les travaux',`
-   <form class="qt-form">
+   <form class="qt-form" novalidate>
      <div><b>${esc(d.tenant.name)} · ${esc(d.property.name)}</b>
       <small>Sortie du ${fmtDate(exit.date)} · ${d.entry?.status===valid?'Entrée du '+fmtDate(d.entry.date):'Sans état d’entrée validé'}</small></div>
-     <div class="qt-grid"><label>Date du devis<input type="date" name="date" value="${esc(q?.date||today())}" required></label>
+     <div class="qt-grid"><label>Date du devis<input type="date" name="date" min="${esc(exit.date)}" max="${today()}" value="${esc(q?.date||today())}" required></label>
      <label>Agent<input name="agent" value="${esc(q?.agent||sessionUser.name)}" required maxlength="100"></label></div>
      <div><h2>Travaux par élément</h2>${!q?'<small>Les éléments dégradés ou manquants sont proposés. Vérifiez chaque ligne et retirez les interventions inutiles.</small>':''}</div>
      <div class="qt-lines"></div>
@@ -188,9 +188,13 @@ window.editQuote=function(leaseId=null){
     const {date,agent,notes}=form.elements
     const status=e.submitter?.value==='validate'?valid:draft
     if(status===valid){
-      if(date.value<exit.date||date.value>today())return warn('La date doit se situer entre la sortie et aujourd’hui.',date)
+      if(!agent.value.trim())return warn('Indiquez le nom de l’agent.',agent)
+      if(!date.value||date.value<exit.date||date.value>today())return warn('La date doit se situer entre la sortie et aujourd’hui.',date)
       for(const [i,r] of items.entries()){
         const row=blocks()[i]
+        if(!r.work)return warn('Précisez les travaux à effectuer.',row.querySelector('[name=work]'))
+        if(!Number.isSafeInteger(r.quantity)||r.quantity<1)return warn('Quantité positive requise.',row.querySelector('[name=quantity]'))
+        if(!Number.isSafeInteger(r.price)||r.price<0)return warn('Prix unitaire invalide.',row.querySelector('[name=price]'))
         if(r.payer===undecided)return warn('Précisez qui prendra en charge cette intervention.',row.querySelector('[name=payer]'))
         if(r.payer===tenant&&!r.reason)return warn('Justifiez la part du locataire.',row.querySelector('[name=reason]'))
       }

@@ -1,4 +1,4 @@
-const platformRoutes=['platform','admin','agencies','security','subscriptions']
+const platformRoutes=['platform','admin','agencies','security','subscriptions','saas-plans']
 const onPlatform=()=>isAdmin()&&platformRoutes.includes(page)
 ;(()=>{
 let rangeDays=14,filter='',query='',nextAction=null,sequence=0
@@ -21,9 +21,10 @@ function decorate(data){
 }
 function frame(){
  const link=(k,label)=>`<button class="navItem ${page===k?'selected':''}" onclick="go('${k}')">${icon(nav[k][1],19)}${label||nav[k][0]}</button>`
+ navTop=el('side').querySelector('nav')?.scrollTop||0
  el('side').innerHTML=`<button class="brand" onclick="go('platform')"><img src="/mark.svg" width="37" alt="">Immo<span>Via</span></button>
  <div class="saMode">${icon('admin',18)} Super Admin</div>
- <nav><h4>Plateforme</h4>${link('platform','Vue d’ensemble')}${link('agencies')}${link('admin','Utilisateurs')}${link('subscriptions')}
+ <nav><h4>Plateforme</h4>${link('platform','Vue d’ensemble')}${link('agencies')}${link('admin','Utilisateurs')}${link('subscriptions')}${link('saas-plans','Plans SaaS')}
  <h4>Suivi</h4>${link('security')}<h4>Gestion locative</h4>${link('dashboard','Espace agence')}</nav>
  <div class="sideFoot"><button class="navItem" onclick="profile()">${icon('account',19)} Mon compte</button><button class="navItem" onclick="signOut()">${icon('off',19)} Déconnexion</button></div>`
  el('top').innerHTML=`<button class="icon-btn menu" aria-label="Menu" onclick="toggleMenu()">${icon('menu',22)}</button><button class="searchBar" onclick="saSearch()">${icon('search',19)}<span>Rechercher une agence, un compte…</span><kbd>Ctrl K</kbd></button>
@@ -33,6 +34,7 @@ function frame(){
  el('heading').innerHTML=`<div><h1>${text}</h1><p>${sub}</p></div><div class="actions">${page==='platform'?`<button class="btn" onclick="renderPlatform()" title="Actualiser les indicateurs">${icon('refresh',16)} Actualiser</button><button class="btn primary" onclick="saNew()">${icon('plus',18)} Nouvelle agence</button>`:page==='subscriptions'?'<button class="btn" onclick="renderPlatform()">Actualiser</button>':''}</div>`
  document.title=text+' · ImmoVia'
  el('content').innerHTML='<p role="status">Chargement…</p>'
+ el('side').querySelector('nav').scrollTop=navTop
 }
 function overview({agencies:rows,events,failures,sessions,demo}){
  const count=rows.filter(a=>a.active).length
@@ -146,7 +148,18 @@ window.renderPlatform=async()=>{
  if(n!==sequence||!onPlatform())return
  if(data.agencies.some(a=>pending(a)||a.status==='Échu'))el('top').querySelector('.bell').insertAdjacentHTML('beforeend','<i></i>')
  if(page==='platform')overview(data)
+ else if(page==='saas-plans')await renderSaasPlans()
  else list(data.agencies)
  }catch(e){if(onPlatform())el('content').innerHTML=`<div class="panel stack saPanel">${esc(e.message)}<button class="btn" onclick="renderPlatform()">Réessayer</button></div>`}
+}
+async function renderSaasPlans(){
+ const {plans}=await api('admin/saas-plans')
+ const rows=Object.entries(plans).map(([name,{amount,currency,period,features}])=>`
+  <article class="saPlanCard">
+   <h3>${esc(name)}</h3>
+   <p class="saPlanPrice">${amount?amount.toLocaleString('fr-FR')+' '+currency+'/'+period:'Sur devis'}</p>
+   <ul>${features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+  </article>`).join('')
+ el('content').innerHTML=`<section class="saPlans">${rows}</section>`
 }
 })()
