@@ -1,4 +1,4 @@
-let sessionUser=null,sessionStream=null,selfUpdate=false,signingOut=false
+let sessionUser=null,sessionStream=null,selfUpdate=false,signingOut=false,mfaEnrollmentRequired=false
 const canWrite=()=>!!sessionUser&&sessionUser.role!=='viewer'
 const canDelete=()=>['superadmin','manager'].includes(sessionUser?.role)
 const isAdmin=()=>sessionUser?.role==='superadmin'
@@ -34,6 +34,17 @@ function profile(){
  <button class="btn" onclick="go('settings')">${icon('settings')} Paramètres de l’agence</button>
  <button class="btn" onclick="mfaProfile()">${icon('shield')} Double authentification</button>
  <button id="signOut"  class="btn" onclick="signOut()">${icon('off')} Se déconnecter</button></div>`,430)
+}
+function requireMfaSetup(available){
+ mfaEnrollmentRequired=true
+ document.body.classList.add('locked')
+ el('login').innerHTML=`<section class="loginPanel"><div class="loginTop"><div class="brand"><img src="/mark.svg" width="40" alt="">Immo<span>Via</span></div></div>
+ <div class="stack"><h1>Protection du compte administrateur</h1>
+ <p>La double authentification est obligatoire avant d’accéder aux données et aux fonctions d’administration.</p>
+ ${available?'<button type="button" id="mfaRequiredStart" class="btn primary">Configurer l’application d’authentification</button>':'<p role="alert">Le service MFA n’est pas disponible. Contactez l’exploitant pour configurer MFA_KEY.</p>'}
+ <button type="button" id="mfaRequiredLogout" class="btn">Se déconnecter</button></div></section>`
+ el('mfaRequiredStart')?.addEventListener('click',mfaProfile)
+ el('mfaRequiredLogout').addEventListener('click',signOut)
 }
 function loginHelp(){
  modal('Aide à la connexion',`<div class="stack"><h3>Première connexion</h3><p>Saisissez l’identifiant, le code d’accès personnel et le mot de passe transmis par le Super Admin. Respectez les majuscules et les minuscules du code et du mot de passe.</p>
@@ -103,6 +114,11 @@ async function boot(){
 }
 async function openApp(user){
  sessionUser=user
+ if(user.role==='superadmin'){
+   const {enabled,available}=await api('auth/mfa/status')
+   if(!available||!enabled){requireMfaSetup(available);return}
+ }
+ mfaEnrollmentRequired=false
  await start()
  el('login').replaceChildren()
  document.body.classList.remove('locked')
@@ -116,6 +132,7 @@ async function mfaProfile(){
  try {
    const {enabled,available}=await api(endpoint+'status')
    if(!available)return modal(title,'<p>Configuration indisponible. Contactez l’exploitant pour configurer la clé de chiffrement du service.</p>')
+   if(enabled&&isAdmin())return modal(title,'<div class="stack"><p>La double authentification est obligatoire pour le compte Super Admin.</p><p>Pour remplacer votre appareil, déconnectez-vous et utilisez votre code de secours lors de la prochaine connexion, puis inscrivez le nouvel appareil. Conservez toujours ce code séparément.</p></div>')
    const otp='<label>Code temporaire<input name="otp" required pattern="[0-9]{6}" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 chiffres"></label>'
    function step(action,body,button){
      const node=modal(title,`<form class="stack">${body}<p class="mfa-error" role="alert" hidden></p><button class="btn primary">${button}</button></form>`,460)
@@ -131,10 +148,17 @@ async function mfaProfile(){
            <label>Clé secrète<input class="mfa-key" readonly autocomplete="off" onclick="this.select()" value="${esc(result.secret)}"></label>
            <small>Ne partagez jamais cette clé. Confirmez sous 10 minutes avec le code de l’application.</small>${otp}`,'Confirmer l’activation')
          else if(result.recovery){
-           modal(title,`<div class="stack"><h3>Protection activée</h3><label>Code de secours à usage unique<input class="mfa-key" readonly autocomplete="off" onclick="this.select()" value="${esc(result.recovery)}"></label>
+           const recoveryModal=modal(title,`<div class="stack"><h3>Protection activée</h3><label>Code de secours à usage unique<input class="mfa-key" readonly autocomplete="off" onclick="this.select()" value="${esc(result.recovery)}"></label>
              <p>Conservez ce code dans un coffre séparé. Il ne sera plus affiché. En cas de perte du téléphone, saisissez-le à la place du code temporaire pour retirer la protection.</p>
              <p>Les autres sessions ont été fermées. Attendez le prochain code avant de vous reconnecter.</p>
-             <button class="btn primary" onclick="closeModal()">J’ai enregistré le code</button></div>`,460)
+             <button type="button" class="btn primary" data-mfa-finish>J’ai enregistré le code</button></div>`,460)
+         recoveryModal.querySelector('[data-mfa-finish]').onclick=async()=>{
+           const required=mfaEnrollmentRequired
+           const user=sessionUser
+           mfaEnrollmentRequired=false
+           closeModal()
+           if(required)try{await openApp(user)}catch(error){requireMfaSetup(false);toast(error.message,'error')}
+         }
          }else{closeModal();toast('Double authentification désactivée')}
        }catch(error){
          const message=form.querySelector('[role=alert]')

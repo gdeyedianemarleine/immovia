@@ -119,6 +119,7 @@ export async function createAuth({path,production,agencyName}) {
     const actor=session(req)
     check(actor,'Authentification requise.',401)
     check(actor.role==='superadmin','Accès réservé à l’administrateur.',403)
+    check(factorFor(actor.id),'Activez la double authentification avant toute action d’administration.',403)
     return actor.login
   }
   function reserve(bucket,limit) {
@@ -189,6 +190,8 @@ export async function createAuth({path,production,agencyName}) {
     check(!req.headers['x-user-id'] || String(u.id)===req.headers['x-user-id'],'Compte de session modifié.',401)
     if (req.method==='GET' && path==='status') return {enabled:!!factorFor(u.id),available:!!factorKey}
     check(req.method==='POST' && ['start','enable','disable'].includes(path),'Ressource inconnue.',404)
+    if(path==='disable'&&u.role==='superadmin')
+      check(false,'La double authentification est obligatoire pour le Super Admin. Utilisez un code de secours lors de la connexion pour la réinscrire.',403)
     check(factorKey,'L’exploitant doit configurer la clé MFA_KEY.',503)
     const now=Date.now()
     db.prepare('DELETE FROM pending_factors WHERE expires<=?').run(now)
@@ -402,7 +405,7 @@ export async function createAuth({path,production,agencyName}) {
   }
   const unbound=()=>db.prepare('SELECT agencyId FROM agency_keys WHERE initialized=-1').all()
   const unused=id=>db.prepare('UPDATE agency_keys SET initialized=0 WHERE agencyId=? AND initialized=-1').run(id)
-  return {handle,session,agency,close:()=>db.close(),unbound,unused,key:platform.key,mark:platform.mark}
+  return {handle,session,agency,mfaEnabled:id=>!!factorFor(id),close:()=>db.close(),unbound,unused,key:platform.key,mark:platform.mark}
 }
 
 // Cette fonction ne fait partie d’aucune route HTTP.
